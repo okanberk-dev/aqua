@@ -12,10 +12,17 @@ import {
   headingOf,
   mortgageFrom,
   pricePerM2,
+  roomTypeOf,
   similarTo,
-  titleOf,
+  type Apartment,
 } from "@/lib/apartments";
 import { area, money } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
+import { apartmentNode, listing } from "@/lib/schema";
+import { site } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { CompareButton } from "@/components/apartments/CompareButton";
+import { ShareButton } from "@/components/apartments/ShareButton";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FavoriteButton } from "@/components/apartments/FavoriteButton";
 import { ApartmentCard } from "@/components/apartments/ApartmentCard";
@@ -30,38 +37,52 @@ export function generateStaticParams() {
   return APARTMENTS.map((a) => ({ id: String(a.id) }));
 }
 
+const FINISH: Record<Apartment["finishing"], string> = { DESIGNER: "designer", FINE: "fine", ROUGH: "rough" };
+
+/** one quotable sentence that answers "what is this apartment?" */
+const summaryOf = (a: Apartment) => {
+  const t = roomTypeOf(a.rooms);
+  return `${t.name} № ${a.id} in ${site.name}, ${site.location.city}: ${area(a.area)} on floor ${a.floor} of ${a.floors} in House ${a.house}, ${FINISH[a.finishing]} finishing, ceilings ${a.ceiling.toFixed(2)} m. Price ${money(a.price)} (${money(pricePerM2(a))} per m²), mortgage from ${money(mortgageFrom(a.price))} a month, keys ${a.keys}.`;
+};
+
 export async function generateMetadata({ params }: PageProps<"/apartments/[id]">): Promise<Metadata> {
   const { id } = await params;
   const a = getApartment(Number(id));
   if (!a) return { title: "Apartment not found" };
-  return {
-    title: `${titleOf(a)} – № ${a.id}`,
-    description: `${titleOf(a)} on floor ${a.floor} of house ${a.house}, ${money(a.price)}. Keys ${a.keys}.`,
-  };
+  const t = roomTypeOf(a.rooms);
+  return pageMeta({
+    title: `${t.name} ${area(a.area)}, floor ${a.floor} – ${money(a.price)} (№ ${a.id})`,
+    description: `${t.name} of ${area(a.area)} on floor ${a.floor} of House ${a.house} in ${site.name}, ${site.location.city}. ${money(a.price)}, mortgage from ${money(mortgageFrom(a.price))}/month, keys ${a.keys}.`,
+    path: `/apartments/${a.id}`,
+    image: a.layout.image,
+    imageAlt: `Floor plan of apartment № ${a.id}`,
+  });
 }
 
 export default async function ApartmentPage({ params }: PageProps<"/apartments/[id]">) {
   const { id } = await params;
   const a = getApartment(Number(id));
   if (!a) notFound();
+  const type = roomTypeOf(a.rooms);
+  const summary = summaryOf(a);
 
   const slides: Slide[] = [
     {
       image: balcony,
       wide: true,
       title: a.advantages.includes("TERRACE") ? "Terrace" : "Balcony / loggia",
-      text: "A summer room that can easily accommodate a tea corner, a mini-garden with your favorite flowers, a place for sports or work.",
+      text: "Room for a tea table, a few planters and a morning coffee outside – an extra room from April to October.",
     },
-    { image: cityView, title: "View from the window", text: "Open views of the park and the city skyline from the upper floors." },
-    { image: genplanHighlight, title: "Location in the complex", text: `House ${a.house} faces the courtyard and the sports ground.` },
+    { image: cityView, title: "View from the window", text: a.floor >= 8 ? "Open views over the town and the meadows from this floor." : "Windows onto the courtyard trees – quiet and green." },
+    { image: genplanHighlight, title: "Location in the neighbourhood", text: `House ${a.house} is in stage ${a.keys === "Q4 2026" ? 1 : a.keys === "Q2 2027" ? 2 : 3} of ${site.name}, around the car-free courtyard.` },
     { image: construction, title: "Car-free courtyard", text: "Playgrounds, lawns and walking paths right under your windows." },
   ];
 
   const facts = [
-    ["Building", `№ ${a.house}`],
+    ["House", `№ ${a.house}`],
     ["Floor", `${a.floor} / ${a.floors}`],
     ["Height", `${a.ceiling.toFixed(2)} m`],
-    ["Square", area(a.area)],
+    ["Area", area(a.area)],
     ["Cost per m²", money(pricePerM2(a))],
   ];
 
@@ -78,14 +99,15 @@ export default async function ApartmentPage({ params }: PageProps<"/apartments/[
             items={[
               { href: "/", label: "Main" },
               { href: "/apartments", label: "Apartments" },
-              { href: `/apartments?house=${a.house}`, label: `Building ${a.house}` },
-              { label: `Floor ${a.floor}` },
+              { href: `/houses/${a.house}`, label: `House ${a.house}` },
               { label: headingOf(a) },
             ]}
           />
           <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12 text-center text-white">
             <div className="mb-4 flex gap-1.5">
               <FavoriteButton id={a.id} light className="h-9 w-9 rounded-sm border border-white/70 backdrop-blur-sm" />
+              <CompareButton id={a.id} label={false} className="h-9 w-9 rounded-sm border border-white/70 !text-white/90 backdrop-blur-sm hover:bg-white hover:!text-ink aria-pressed:bg-white aria-pressed:!text-ink" />
+              <ShareButton title={`${headingOf(a)} – ${site.name}`} className="h-9 w-9 rounded-sm border border-white/70 text-white/90 backdrop-blur-sm transition-colors hover:bg-white hover:text-ink" />
               <a
                 href={a.layout.image.src}
                 download={`aqua-plan-${a.id}.png`}
@@ -142,6 +164,25 @@ export default async function ApartmentPage({ params }: PageProps<"/apartments/[
         </div>
       </section>
 
+      <section className="wrap pt-10 md:pt-12" aria-label="Summary">
+        <div className="grid-12 gap-y-4 border-t border-ash-12 pt-6">
+          <p className="col-span-4 text-[14px] leading-[1.5] tracking-[-0.01em] text-ash-70 md:col-span-8 xl:col-span-7 xl:text-[16px]">{summary}</p>
+          <ul className="col-span-4 flex flex-col md:col-span-4 xl:col-span-4 xl:col-start-9">
+            {[
+              { href: `/floor-plans/${type.slug}`, label: `All ${type.plural.toLowerCase()}` },
+              { href: `/houses/${a.house}`, label: `About House ${a.house}` },
+              { href: "/purchase/mortgage", label: "Mortgage terms" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="t-ui flex items-center justify-between border-b border-ash-12 py-2.5 hover:opacity-60">
+                  {l.label} <IconArrowLong />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* plan */}
       <section id="plan" className="wrap section-y">
         <Reveal as="h2" className="t-h1 mb-10 md:mb-14">
@@ -185,6 +226,8 @@ export default async function ApartmentPage({ params }: PageProps<"/apartments/[
       </section>
 
       <QuestionsBlock context={headingOf(a)} />
+
+      <JsonLd data={[listing(a, summary), apartmentNode(a)]} />
     </>
   );
 }

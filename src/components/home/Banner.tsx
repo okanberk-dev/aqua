@@ -5,17 +5,17 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function Banner() {
   return (
-    <section className="wrap" aria-label="A place where you want to live">
+    <section className="wrap" aria-label="Home is nine minutes from the lake">
       <div className="relative grid min-h-[380px] grid-cols-4 overflow-hidden rounded-card bg-black px-5 text-white md:min-h-[420px] md:grid-cols-12 md:gap-4 md:rounded-frame md:px-8 xl:min-h-[480px]">
         <Reveal className="col-span-4 self-center pb-48 pt-14 md:col-span-5 md:col-start-8 md:py-0 xl:col-span-4 xl:col-start-9">
           <p className="t-statement !text-[clamp(28px,2.5vw,48px)]">
-            — A place
+            — Home is
             <br />
-            where you
+            nine minutes
             <br />
-            want to{" "}
+            from the{" "}
             <span className="relative inline-block">
-              live
+              lake
               <Ring className="absolute -left-[22%] -top-[38%] h-[185%] w-[160%]" width={2} delay={700} />
             </span>
           </p>

@@ -64,9 +64,14 @@ function Pins({ active, setActive }: { active: string | null; setActive: (id: st
                   <dd className="mt-1">from {money(st.from)}</dd>
                 </div>
               </dl>
-              <Link href={`/apartments?house=${h.id}`} className="t-ui mt-4 flex items-center justify-between border-t border-ash-12 pt-3 hover:opacity-60">
-                Choose apartment <IconArrowRight size={14} />
-              </Link>
+              <div className="mt-4 flex flex-col border-t border-ash-12">
+                <Link href={`/houses/${h.id}`} className="t-ui flex items-center justify-between py-2.5 hover:opacity-60">
+                  About the house <IconArrowRight size={14} />
+                </Link>
+                <Link href={`/apartments?house=${h.id}`} className="t-ui flex items-center justify-between border-t border-ash-12 pt-2.5 hover:opacity-60">
+                  Choose apartment <IconArrowRight size={14} />
+                </Link>
+              </div>
             </div>
           </div>
         );
@@ -75,7 +80,7 @@ function Pins({ active, setActive }: { active: string | null; setActive: (id: st
   );
 }
 
-export function Genplan() {
+export function Genplan({ heading = true }: { heading?: boolean }) {
   const [active, setActive] = useState<string | null>(null);
   const full = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -87,17 +92,24 @@ export function Genplan() {
   }, []);
 
   return (
-    <section id="genplan" className="wrap section-y">
-      <div className="grid-12 mb-8 gap-y-5 md:mb-12 xl:mb-16">
-        <Reveal as="h2" className="t-h1 col-span-4 md:col-span-6">
-          Apartments in {site.brand}
-        </Reveal>
-        <Reveal as="p" delay={120} className="t-body col-span-4 max-w-[46ch] md:col-span-5 md:col-start-7 md:pt-4 xl:col-span-3 xl:col-start-7 xl:pt-6">
-          We are creating a city in which residents can feel comfortable – in every sense of the word. These are
-          thoughtful architectural solutions, elegant geometry of spaces, balance between pedestrian areas and roadways
-          and other details that make “{site.brand} Residence” a place where you want to live.
-        </Reveal>
-      </div>
+    <section id="genplan" className={heading ? "wrap section-y" : "wrap pb-20 md:pb-28"}>
+      {heading && (
+        <div className="grid-12 mb-8 gap-y-5 md:mb-12 xl:mb-16">
+          <Reveal as="h2" className="t-h1 col-span-4 md:col-span-6">
+            Six houses, one courtyard
+          </Reveal>
+          <Reveal as="div" delay={120} className="col-span-4 md:col-span-5 md:col-start-7 md:pt-4 xl:col-span-4 xl:col-start-7 xl:pt-6">
+            <p className="t-body max-w-[46ch]">
+              {site.name} is built around a car-free courtyard and a sports ground. The houses step down from 14 floors
+              at the lake side to 9 at the boulevard, so every courtyard gets sun in the afternoon. Hover or tap a house
+              to see what is on sale.
+            </p>
+            <Link href="/genplan" className="link-u t-ui mt-5 inline-block hover:opacity-60">
+              Explore the general plan
+            </Link>
+          </Reveal>
+        </div>
+      )}
 
       <Reveal className="relative overflow-hidden rounded-card">
         <div ref={scroller} className="no-scrollbar overflow-x-auto overscroll-x-contain">

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FavoritesList } from "@/components/apartments/FavoritesList";
 
-export const metadata: Metadata = { title: "Favourites" };
+export const metadata = pageMeta({ title: "Favourites", description: "Apartments you saved.", path: "/favorites", noindex: true });
 
 export default function FavoritesPage() {
   return (

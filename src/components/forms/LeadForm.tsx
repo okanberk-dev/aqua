@@ -133,7 +133,7 @@ export function LeadForm({
         />
         <span>
           By submitting the form you agree to{" "}
-          <span className={dark ? "text-white" : "text-ink"}>the terms of processing personal data</span>
+          <a href="/privacy" target="_blank" className={cx("underline underline-offset-2", dark ? "text-white" : "text-ink")}>the terms of processing personal data</a>
         </span>
       </label>
       {errors.consent && <p className="text-[11px] text-orange">{errors.consent}</p>}

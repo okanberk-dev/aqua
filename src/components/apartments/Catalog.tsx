@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ADVANTAGES,
+  pricePerM2,
   APARTMENTS,
   HOUSES,
   KEYS_OPTIONS,
@@ -86,23 +87,106 @@ function countActive(f: Filters) {
 
 const PAGE = 12;
 
-export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment[]; emptyText?: string }) {
+const SORTS = [
+  { key: "price-asc", label: "Price: low to high", fn: (a: Apartment, b: Apartment) => a.price - b.price },
+  { key: "price-desc", label: "Price: high to low", fn: (a: Apartment, b: Apartment) => b.price - a.price },
+  { key: "ppm-asc", label: "Price per m²", fn: (a: Apartment, b: Apartment) => pricePerM2(a) - pricePerM2(b) },
+  { key: "area-desc", label: "Area: largest first", fn: (a: Apartment, b: Apartment) => b.area - a.area },
+  { key: "area-asc", label: "Area: smallest first", fn: (a: Apartment, b: Apartment) => a.area - b.area },
+  { key: "floor-desc", label: "Floor: highest first", fn: (a: Apartment, b: Apartment) => b.floor - a.floor },
+] as const;
+type SortKey = (typeof SORTS)[number]["key"] | "";
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const digits = (s: string) => s.replace(/[^\d.]/g, "");
+
+/** filters ⇄ query string, so a filtered list can be shared or bookmarked */
+function toQuery(f: Filters, sort: SortKey) {
+  const q = new URLSearchParams();
+  if (f.keys) q.set("keys", f.keys);
+  if (f.rooms) q.set("rooms", f.rooms);
+  if (f.euro) q.set("euro", "1");
+  if (f.house) q.set("house", f.house);
+  const range = (name: string, a: keyof Filters, b: keyof Filters) => {
+    if (f[a] !== DEFAULTS[a] || f[b] !== DEFAULTS[b]) q.set(name, `${digits(String(f[a]))}-${digits(String(f[b]))}`);
+  };
+  range("floor", "floorFrom", "floorTo");
+  range("area", "areaFrom", "areaTo");
+  range("price", "priceFrom", "priceTo");
+  if (f.advantages.length) q.set("adv", f.advantages.map(slug).join(","));
+  if (sort) q.set("sort", sort);
+  return q.toString();
+}
+
+function fromQuery(q: URLSearchParams): { f: Partial<Filters>; sort: SortKey } {
+  const f: Partial<Filters> = {};
+  const keys = q.get("keys");
+  if (keys && (KEYS_OPTIONS as readonly string[]).includes(keys)) f.keys = keys;
+  const rooms = q.get("rooms");
+  if (rooms && ["0", "2", "3", "4"].includes(rooms)) f.rooms = rooms;
+  if (q.get("euro") === "1") f.euro = true;
+  const house = q.get("house");
+  if (house && HOUSES.some((h) => h.id === house)) f.house = house;
+  const range = (name: string, a: "floorFrom" | "areaFrom" | "priceFrom", b: "floorTo" | "areaTo" | "priceTo", fmt = (v: string) => v) => {
+    const m = q.get(name)?.match(/^([\d.]+)-([\d.]+)$/);
+    if (m) {
+      f[a] = fmt(m[1]);
+      f[b] = fmt(m[2]);
+    }
+  };
+  range("floor", "floorFrom", "floorTo");
+  range("area", "areaFrom", "areaTo");
+  range("price", "priceFrom", "priceTo", (v) => num(Number(v)));
+  const adv = q.get("adv");
+  if (adv) f.advantages = ADVANTAGES.filter((a) => adv.split(",").includes(slug(a)));
+  const sort = q.get("sort") ?? "";
+  return { f, sort: SORTS.some((s) => s.key === sort) ? (sort as SortKey) : "" };
+}
+
+export function Catalog({
+  source = APARTMENTS,
+  emptyText,
+  syncUrl = true,
+}: {
+  source?: Apartment[];
+  emptyText?: string;
+  /** keep filters in the address bar (only on the main catalogue) */
+  syncUrl?: boolean;
+}) {
+  const oneHouse = new Set(source.map((a) => a.house)).size === 1;
   const [f, setF] = useState<Filters>(DEFAULTS);
+  const [sort, setSort] = useState<SortKey>("");
   const [limit, setLimit] = useState(PAGE);
   const sheetRef = useRef<HTMLDialogElement>(null);
+  const skipWrite = useRef(true);
 
-  // deep link from the general plan: /apartments?house=3
+  // read filters from the URL once, e.g. /apartments?house=3&rooms=2&sort=price-asc
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const house = q.get("house");
-    const rooms = q.get("rooms");
-    if (house || rooms) {
+    if (!syncUrl) return;
+    const parsed = fromQuery(new URLSearchParams(window.location.search));
+    if (Object.keys(parsed.f).length || parsed.sort) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with the URL once on mount
-      setF((s) => ({ ...s, house: house ?? s.house, rooms: rooms ?? s.rooms }));
+      setF((s) => ({ ...s, ...parsed.f }));
+      setSort(parsed.sort);
     }
-  }, []);
+  }, [syncUrl]);
 
-  const results = useMemo(() => apply(f, source), [f, source]);
+  // …and write them back on every change
+  useEffect(() => {
+    if (!syncUrl) return;
+    if (skipWrite.current) {
+      skipWrite.current = false;
+      return;
+    }
+    const qs = toQuery(f, sort);
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  }, [f, sort, syncUrl]);
+
+  const results = useMemo(() => {
+    const list = apply(f, source);
+    const s = SORTS.find((x) => x.key === sort);
+    return s ? [...list].sort(s.fn) : list;
+  }, [f, source, sort]);
   const active = countActive(f);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => {
     setF((s) => ({ ...s, [k]: v }));
@@ -112,6 +196,7 @@ export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment
     set("advantages", f.advantages.includes(adv) ? f.advantages.filter((a) => a !== adv) : [...f.advantages, adv]);
   const reset = () => {
     setF(DEFAULTS);
+    setSort("");
     setLimit(PAGE);
   };
 
@@ -132,9 +217,9 @@ export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment
           <select className="select-bare" value={f.rooms} onChange={(e) => set("rooms", e.target.value)} aria-label="Number of rooms">
             <option value="">Any</option>
             <option value="0">Studio</option>
-            <option value="2">2 rooms</option>
-            <option value="3">3 rooms</option>
-            <option value="4">4 rooms</option>
+            <option value="2">2 rooms · 1 bed</option>
+            <option value="3">3 rooms · 2 bed</option>
+            <option value="4">4 rooms · 3 bed</option>
           </select>
           <label className="t-ui flex cursor-pointer items-center gap-2">
             <input
@@ -150,7 +235,7 @@ export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment
           </label>
         </div>
       </Field>
-      <Field label="House">
+      {!oneHouse && <Field label="House">
         <select className="select-bare" value={f.house} onChange={(e) => set("house", e.target.value)} aria-label="House">
           <option value="">Any</option>
           {HOUSES.map((h) => (
@@ -159,7 +244,7 @@ export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment
             </option>
           ))}
         </select>
-      </Field>
+      </Field>}
       <Range label="Floor" from={["From", f.floorFrom, (v) => set("floorFrom", v)]} to={["To", f.floorTo, (v) => set("floorTo", v)]} />
       <Range
         label="Area"
@@ -258,9 +343,22 @@ export function Catalog({ source = APARTMENTS, emptyText }: { source?: Apartment
         </button>
       </div>
 
-      <p className="t-ui mt-4 border-b border-ash-12 pb-4" aria-live="polite">
-        {results.length} {results.length === 1 ? "apartment" : "apartments"} found
-      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-ash-12 pb-4">
+        <p className="t-ui" aria-live="polite">
+          {results.length} {results.length === 1 ? "apartment" : "apartments"} found
+        </p>
+        <label className="flex items-center gap-3">
+          <span className="t-label">Sort</span>
+          <select className="select-bare" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort apartments">
+            <option value="">Recommended</option>
+            {SORTS.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {results.length === 0 ? (
         <div className="flex flex-col items-start gap-4 py-16">

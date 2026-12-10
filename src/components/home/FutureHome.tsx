@@ -6,13 +6,13 @@ import { Reveal } from "@/components/ui/Reveal";
 
 const CARDS = [
   {
-    title: "Environmentally clean district",
-    text: "The district ranks first in the city’s ecological rating: parks, a lake and eco-trails within a 10-minute walk.",
+    title: "The greenest edge of town",
+    text: "12 hectares of meadows and pine wood, the lake and a 6 km eco-trail – all within a 15-minute walk.",
     image: doodleDistrict,
   },
   {
-    title: "Apartment finishing",
-    text: "Modern materials and design solutions. Move in right after you get the keys.",
+    title: "Ready to move in",
+    text: "Fine or designer finishing lets you move in the week you get the keys. Prefer your own design? Choose rough finishing.",
     image: doodleFinishing,
   },
 ];
@@ -22,11 +22,11 @@ export function FutureHome() {
     <section className="wrap section-y">
       <div className="grid-12 mb-8 gap-y-5 md:mb-12 xl:mb-16">
         <Reveal as="h2" className="t-h1 col-span-4 md:col-span-6">
-          In your future home
+          Everyday comfort, built in
         </Reveal>
         <Reveal as="p" delay={120} className="t-body col-span-4 max-w-[46ch] md:col-span-5 md:col-start-7 md:pt-4 xl:col-span-3 xl:col-start-7">
-          The most convenient and safe way to place cars is underground parking. For storing large items at the
-          underground level, convenient storage rooms are provided. Both can be accessed by elevator.
+          Every house has an underground car park, storage rooms and a room for bikes and prams – all reachable by
+          lift. Above ground, the courtyards stay green, quiet and safe for children.
         </Reveal>
       </div>
 
@@ -47,7 +47,7 @@ export function FutureHome() {
             courtyards
           </h3>
           <p className="absolute bottom-5 left-5 max-w-[34ch] text-[12px] leading-snug text-white md:bottom-6 md:left-6 xl:text-[13px]">
-            Private parking space for a car or motorcycle underground – the courtyards stay for people.
+            Cars park underground with lift access – the space above is for gardens, playgrounds and neighbours.
           </p>
         </Reveal>
 

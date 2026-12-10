@@ -16,18 +16,18 @@ export function MortgageTeaser() {
             Mortgage <span className="text-orange">from 3%</span>
           </h2>
           <p className="mt-4 text-[clamp(18px,1.5vw,28px)] leading-tight tracking-[-0.03em]">
-            Without increasing the price of the apartment!
+            The same price, whichever way you pay
           </p>
           <p className="t-body mt-6 max-w-[52ch]">
-            From 3% for the entire loan term – up to 30 years. Down payment from 15%. We will compare offers of partner
-            banks and pick the best one for you.
+            From 3% a year for up to 30 years, with a down payment from 15%. One application goes to 8 partner banks,
+            and we put their offers side by side for you.
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
             <LeadButton kind="request" context="Mortgage from 3%" className="btn btn-solid">
               Leave a request
             </LeadButton>
-            <Link href="/purchase#calculator" className="btn btn-line">
-              Calculate your benefit
+            <Link href="/purchase/mortgage" className="btn btn-line">
+              Mortgage calculator
             </Link>
           </div>
         </Reveal>

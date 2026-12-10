@@ -23,16 +23,16 @@ export function Goal() {
           className="mb-5 w-14 animate-[spin-slow_40s_linear_infinite] md:absolute md:left-[68%] md:top-[2%] md:mb-0 md:w-[7%] md:max-w-[110px]"
         />
         <h2 className="t-display !leading-[1.04]">
-          <span className="block">Project goal is</span>
-          <span className="block text-right md:pl-[22%] md:text-left">to create modern,</span>
-          <span className="block">
-            comfortable and{" "}
+          <span className="block">A neighbourhood</span>
+          <span className="block text-right md:pl-[22%] md:text-left">
+            where the{" "}
             <span className="relative inline-block">
-              esthetic
+              lake
               <Underline className="absolute -bottom-[0.12em] -left-[4%] h-[0.22em] w-[108%]" delay={600} />
             </span>
           </span>
-          <span className="block md:pl-[44%]">urban space</span>
+          <span className="block">is part of every</span>
+          <span className="block md:pl-[44%]">ordinary day</span>
         </h2>
         <Image
           src={womanDog}

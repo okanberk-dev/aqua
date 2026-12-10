@@ -184,3 +184,96 @@ export function houseStats(houseId: string) {
   const list = APARTMENTS.filter((a) => a.house === houseId);
   return { count: list.length, from: list.length ? Math.min(...list.map((a) => a.price)) : 0 };
 }
+
+/* ---------- room types (SEO landing pages under /floor-plans/[type]) ---------- */
+
+export type RoomType = {
+  slug: "studios" | "one-bedroom" | "two-bedroom" | "three-bedroom";
+  rooms: number;
+  bedrooms: number;
+  name: string; // singular, e.g. "1-bedroom flat"
+  plural: string; // e.g. "1-bedroom flats"
+  short: string; // tab label
+  suits: string;
+  intro: string;
+};
+
+export const ROOM_TYPES: RoomType[] = [
+  {
+    slug: "studios",
+    rooms: 0,
+    bedrooms: 0,
+    name: "Studio",
+    plural: "Studios",
+    short: "Studio",
+    suits: "first-time buyers, students and investors looking for a rental flat",
+    intro:
+      "Compact open-plan homes where the kitchen, living and sleeping areas share one bright room. Every studio has a separate bathroom, a built-in wardrobe niche and a window that opens onto the courtyard or the lake side.",
+  },
+  {
+    slug: "one-bedroom",
+    rooms: 2,
+    bedrooms: 1,
+    name: "1-bedroom flat",
+    plural: "1-bedroom flats",
+    short: "1-bed flat",
+    suits: "couples and people who work from home",
+    intro:
+      "A separate bedroom plus a kitchen-living room. Many layouts are “euro” format – the kitchen is part of a large living space – and most have a loggia or terrace for a morning coffee outside.",
+  },
+  {
+    slug: "two-bedroom",
+    rooms: 3,
+    bedrooms: 2,
+    name: "2-bedroom flat",
+    plural: "2-bedroom flats",
+    short: "2-bed flat",
+    suits: "families with one or two children",
+    intro:
+      "Two bedrooms, a kitchen-living room and storage in the hallway. Corner and three-sided layouts get daylight from several directions; some have a second bathroom.",
+  },
+  {
+    slug: "three-bedroom",
+    rooms: 4,
+    bedrooms: 3,
+    name: "3-bedroom flat",
+    plural: "3-bedroom flats",
+    short: "3-bed flat",
+    suits: "large families and anyone who needs a home office",
+    intro:
+      "Our largest homes: three bedrooms, a generous kitchen-living room, two bathrooms and a dressing area. Upper floors have terraces with open views over Blue Lake.",
+  },
+];
+
+export const roomTypeOf = (rooms: number) => ROOM_TYPES.find((t) => t.rooms === rooms) ?? ROOM_TYPES[0];
+export const getRoomType = (slug: string) => ROOM_TYPES.find((t) => t.slug === slug);
+
+export function statsOf(list: Apartment[]) {
+  if (!list.length) return { count: 0, minPrice: 0, maxPrice: 0, minArea: 0, maxArea: 0, minPpm: 0 };
+  return {
+    count: list.length,
+    minPrice: Math.min(...list.map((a) => a.price)),
+    maxPrice: Math.max(...list.map((a) => a.price)),
+    minArea: Math.min(...list.map((a) => a.area)),
+    maxArea: Math.max(...list.map((a) => a.area)),
+    minPpm: Math.min(...list.map((a) => pricePerM2(a))),
+  };
+}
+
+export const byRooms = (rooms: number) => APARTMENTS.filter((a) => a.rooms === rooms);
+export const byHouse = (id: string) => APARTMENTS.filter((a) => a.house === id);
+export const getHouse = (id: string) => HOUSES.find((h) => h.id === id);
+export const layoutsOf = (rooms: number) => LAYOUTS.filter((l) => l.rooms === rooms);
+
+/** what each house looks like – used on /houses/[id] */
+export const HOUSE_INFO: Record<string, { stage: 1 | 2 | 3; facade: string; ground: string; view: string }> = {
+  "1": { stage: 1, facade: "light brick with bronze window frames", ground: "café and a pharmacy", view: "the boulevard and the sales pavilion" },
+  "2": { stage: 1, facade: "light brick with bronze window frames", ground: "grocery store and a parcel locker room", view: "the inner courtyard and the playground" },
+  "3": { stage: 2, facade: "graphite fibre-cement panels", ground: "kindergarten for 120 children", view: "the sports ground and Park Avenue" },
+  "4": { stage: 2, facade: "graphite fibre-cement panels", ground: "co-working space for residents", view: "the courtyard garden" },
+  "5": { stage: 3, facade: "terracotta brick", ground: "bakery and a bicycle workshop", view: "the eco-trail and the meadows" },
+  "6": { stage: 3, facade: "terracotta brick with a stone base", ground: "fitness studio", view: "Blue Lake from the upper floors" },
+};
+
+/** share of building work done, % – update with each progress report */
+export const HOUSE_PROGRESS: Record<string, number> = { "1": 96, "2": 93, "3": 71, "4": 66, "5": 38, "6": 31 };

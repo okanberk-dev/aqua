@@ -6,30 +6,11 @@ import jumper from "@/assets/illustrations/jumper.png";
 import { Squiggle } from "@/components/ui/Doodles";
 import { useLead } from "@/components/forms/LeadProvider";
 import { cx } from "@/lib/format";
-import { site } from "@/lib/site";
+import Link from "next/link";
+import { METHODS } from "@/lib/content/purchase";
 
-const WAYS = [
-  {
-    label: ["100%", "prepayment"],
-    title: "Pay the full price at once and get a discount of up to 7%.",
-    text: "The price is fixed in the contract on the day of payment. Suitable for buyers with their own funds or after selling a property.",
-  },
-  {
-    label: ["Installment", "plan"],
-    title: "Interest-free installments until the keys are handed over.",
-    text: "First payment from 20%, the remaining amount is divided into equal monthly payments without overpayment and without a bank.",
-  },
-  {
-    label: ["Trade-in"],
-    title: `Exchange your apartment for an apartment or commercial space in ${site.brand}.`,
-    text: `We take care of selling your old apartment. All you have to do is choose the area of ${site.brand} Residence in which you would like to live or build your business.`,
-  },
-  {
-    label: ["Remote", "purchase"],
-    title: "Buy an apartment without visiting the office – online and safe.",
-    text: "Choose an apartment, sign the contract with an electronic signature and pay through a secure bank account from anywhere.",
-  },
-];
+const ORDER = ["full-payment", "installment", "trade-in", "remote-purchase"] as const;
+const WAYS = ORDER.map((slug) => METHODS.find((m) => m.slug === slug)!);
 
 export function PurchaseWays() {
   const [i, setI] = useState(2);
@@ -65,11 +46,19 @@ export function PurchaseWays() {
 
       <div role="tabpanel" className="relative col-span-4 flex min-h-[460px] overflow-hidden rounded-sm bg-slate text-white md:col-span-12 xl:col-span-8">
         <div key={i} className="relative z-10 flex animate-[fade-in_.6s] flex-col justify-center p-6 md:p-12 xl:w-[74%] xl:pl-[11%]">
-          <h3 className="text-[clamp(24px,2.2vw,42px)] font-light uppercase leading-[1.05] tracking-[-0.04em]">{w.title}</h3>
-          <p className="mt-8 max-w-[52ch] text-[12px] leading-snug text-white/75 xl:text-[13px]">{w.text}</p>
-          <button type="button" onClick={() => open("request", w.label.join(" "))} className="btn btn-solid btn-sm mt-10 w-fit">
-            Leave a request
-          </button>
+          <h3 className="text-[clamp(24px,2.2vw,42px)] font-light uppercase leading-[1.05] tracking-[-0.04em]">
+            {w.name} <span className="text-apricot">{w.accent}</span>
+          </h3>
+          <p className="mt-4 text-[clamp(16px,1.3vw,24px)] leading-tight tracking-[-0.03em]">{w.sub}</p>
+          <p className="mt-6 max-w-[52ch] text-[12px] leading-snug text-white/75 xl:text-[13px]">{w.summary}</p>
+          <div className="mt-10 flex flex-wrap gap-2">
+            <Link href={`/purchase/${w.slug}`} className="btn btn-white btn-sm">
+              How it works
+            </Link>
+            <button type="button" onClick={() => open("request", w.name)} className="btn btn-solid btn-sm">
+              Leave a request
+            </button>
+          </div>
         </div>
         <Image
           src={jumper}

@@ -41,8 +41,11 @@ export function FloorPlans() {
           Floor plans
         </Reveal>
         <Reveal as="p" delay={120} className="t-body col-span-4 max-w-[46ch] md:col-span-5 md:col-start-7 md:pt-5 xl:col-span-3 xl:col-start-7">
-          There is a balance that needs to be achieved when creating spaces that look good and are also enjoyable to be
-          in, and both are equally important.
+          Four apartment types and nine layouts, each with a real wardrobe niche, a window in every room and a place
+          to sit outside. Pick a type to see one of the flats on sale now.
+          <Link href="/floor-plans" className="link-u t-ui mt-4 block w-fit hover:opacity-60">
+            All floor plans
+          </Link>
         </Reveal>
       </div>
 

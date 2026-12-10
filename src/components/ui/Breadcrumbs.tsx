@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cx } from "@/lib/format";
+import { breadcrumbList } from "@/lib/schema";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export function Breadcrumbs({
   items,
@@ -12,6 +14,7 @@ export function Breadcrumbs({
 }) {
   return (
     <nav aria-label="Breadcrumb" className={cx("no-scrollbar overflow-x-auto", className)}>
+      <JsonLd data={breadcrumbList(items)} />
       <ol className="flex items-center whitespace-nowrap text-[11px] uppercase tracking-[-0.02em] xl:text-[12px]">
         {items.map((it, i) => {
           const last = i === items.length - 1;

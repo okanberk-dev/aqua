@@ -7,8 +7,8 @@ import { cx } from "@/lib/format";
 const CARDS = [
   {
     key: "n1",
-    big: "#1",
-    text: "Among the developers of the region",
+    big: String(site.developer.founded),
+    text: "Founded as a small family company restoring houses in the old town",
     cls: "bg-surface-2 text-ink",
     pos: "xl:left-[9.8%] xl:top-[12.3%]",
     float: "0s",
@@ -16,23 +16,23 @@ const CARDS = [
   {
     key: "brand",
     big: site.brand,
-    text: "Developer and operator of an ecosystem, at the center of which is the client and their needs",
+    text: "We design, build and then look after our neighbourhoods – one team from the first sketch to the last repair",
     cls: "bg-teal text-white",
     pos: "xl:left-[66.7%] xl:top-[1%]",
     float: "-2s",
   },
   {
     key: "top5",
-    big: "TOP-5",
-    text: "By volume of current housing construction",
+    big: site.developer.homesDelivered.toLocaleString("en-GB"),
+    text: "Homes delivered to their owners, on time or early",
     cls: "bg-ink text-white",
     pos: "xl:left-[50.4%] xl:top-[33.8%]",
     float: "-4s",
   },
   {
     key: "n2",
-    big: "#2",
-    text: "By volume of housing commissioned in the city",
+    big: String(site.developer.projects).padStart(2, "0"),
+    text: "Neighbourhoods built, every one of them with car-free courtyards since 2019",
     cls: "bg-apricot text-ink",
     pos: "xl:left-[26%] xl:top-[53.8%]",
     float: "-1s",
@@ -47,15 +47,15 @@ export function About() {
           id="about-title"
           className="t-display relative z-0 !text-[clamp(30px,4.45vw,86px)] !leading-[1.02] xl:absolute xl:inset-x-0 xl:top-[27%]"
         >
-          <span className="block xl:text-right">Group of companies “{site.brand}”</span>
-          <span className="block">– investment and construction holding,</span>
+          <span className="block xl:text-right">{site.developer.name} –</span>
+          <span className="block">a family-founded builder</span>
           <span className="block xl:pl-[17%]">
-            one of the{" "}
+            of{" "}
             <span className="relative inline-block">
-              largest
+              calm
               <Zigzag className="absolute -bottom-[0.32em] left-0 h-[0.3em] w-full" delay={500} />
-            </span>{" "}
-            developers
+            </span>
+            , well-made homes
           </span>
         </h2>
 
@@ -87,11 +87,11 @@ export function About() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-2 xl:absolute xl:left-1/2 xl:top-[85%] xl:mt-0 xl:-translate-x-1/2">
-          <Link href="/#genplan" className="btn btn-solid btn-sm w-48">
-            Website {site.brand}
+          <Link href="/about" className="btn btn-solid btn-sm w-48">
+            About the developer
           </Link>
-          <Link href="/apartments" className="btn btn-apricot btn-sm w-48">
-            All projects
+          <Link href="/progress" className="btn btn-apricot btn-sm w-48">
+            Construction progress
           </Link>
         </div>
       </div>

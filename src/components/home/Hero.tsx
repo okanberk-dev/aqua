@@ -28,9 +28,9 @@ export function Hero() {
           style={{ ["--d" as string]: "500ms" }}
         >
           <p className="flex items-center rounded-[4px] bg-white px-2.5 text-[15px] uppercase leading-[1.05] tracking-[-0.03em] xl:text-[17px]">
-            Sales
+            Now
             <br />
-            start
+            selling
           </p>
           <dl className="grid flex-1 grid-cols-2 gap-2 rounded-[4px] bg-surface-2 px-3 py-2.5">
             <div>
@@ -38,11 +38,11 @@ export function Hero() {
               <dd className="mt-1 text-[12px] xl:text-[13px]">from {money(minPrice)}</dd>
             </div>
             <div className="relative">
-              <dt className="text-[10px] uppercase text-ash-50">Deadline</dt>
-              <dd className="mt-1 text-[12px] xl:text-[13px]">{site.salesStart.deadline}</dd>
+              <dt className="text-[10px] uppercase text-ash-50">Keys</dt>
+              <dd className="mt-1 text-[12px] xl:text-[13px]">from Q4 2026</dd>
               <span
                 className="absolute right-0 top-0 text-ash-40"
-                title="Commissioning of the first stage. Keys are handed over within 3 months."
+                title="Stage 1 (Houses 1–2) in Q4 2026, stage 2 in Q2 2027, stage 3 in Q4 2027."
               >
                 <IconQuestion size={16} />
               </span>
@@ -53,9 +53,13 @@ export function Hero() {
         <div className="absolute inset-x-0 bottom-0 grid-12 items-end gap-y-5 px-4 pb-5 text-white md:px-6 md:pb-7 xl:px-8 xl:pb-8">
           <h1 className="t-display anim-rise col-span-4 md:col-span-6" style={{ ["--d" as string]: "200ms" }}>
             {site.brand}
+            <span className="sr-only">
+              {" "}
+              Residence – new apartments by {site.location.district} in {site.location.city}
+            </span>
           </h1>
           <p className="t-statement anim-rise col-span-4 max-w-[26ch] md:col-span-6" style={{ ["--d" as string]: "400ms" }}>
-            — A place to live with urban-level comfort near parks and eco-trails
+            — Lakeside homes with city comfort, nine minutes from the water
           </p>
         </div>
       </div>

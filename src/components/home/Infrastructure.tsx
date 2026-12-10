@@ -5,45 +5,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { cx } from "@/lib/format";
 import { IconClose } from "@/components/ui/Icons";
 import { site } from "@/lib/site";
-
-type Cat = "school" | "kids" | "sport" | "shop" | "park" | "transport" | "health";
-const CATS: { key: Cat | "all"; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "school", label: "Schools" },
-  { key: "kids", label: "Kindergartens" },
-  { key: "shop", label: "Shops" },
-  { key: "sport", label: "Sport" },
-  { key: "park", label: "Parks" },
-  { key: "health", label: "Health" },
-  { key: "transport", label: "Transport" },
-];
-
-type Poi = { id: string; cat: Cat; x: number; y: number; name: string; min: number };
-const POIS: Poi[] = [
-  { id: "p1", cat: "school", x: 418, y: 238, name: "School № 5", min: 7 },
-  { id: "p2", cat: "school", x: 742, y: 498, name: "Lyceum of Arts", min: 12 },
-  { id: "p3", cat: "kids", x: 612, y: 452, name: "Kindergarten “Sunny”", min: 3 },
-  { id: "p4", cat: "kids", x: 300, y: 470, name: "Kindergarten “Bright”", min: 6 },
-  { id: "p5", cat: "sport", x: 676, y: 242, name: "Fitness club & pool", min: 8 },
-  { id: "p6", cat: "sport", x: 930, y: 250, name: "City stadium", min: 14 },
-  { id: "p7", cat: "shop", x: 560, y: 300, name: "Supermarket", min: 2 },
-  { id: "p8", cat: "shop", x: 250, y: 190, name: "Riverside mall", min: 10 },
-  { id: "p9", cat: "park", x: 872, y: 560, name: "Blue Lake park", min: 9 },
-  { id: "p10", cat: "park", x: 1062, y: 640, name: "Eco-trail", min: 12 },
-  { id: "p11", cat: "transport", x: 478, y: 556, name: "Bus stop", min: 2 },
-  { id: "p12", cat: "transport", x: 760, y: 120, name: "Train station", min: 15 },
-  { id: "p13", cat: "health", x: 330, y: 330, name: "Clinic", min: 6 },
-];
-
-const ICON: Record<Cat, string> = {
-  school: "M-6 -2 L0 -5 L6 -2 L0 1 Z M-4 -1 V3 C-2 5 2 5 4 3 V-1",
-  kids: "M-5 4 V-1 H-1 V4 Z M1 4 V-4 H5 V4 Z M-5 -3 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-  shop: "M-5 -2 H5 L4 5 H-4 Z M-2.5 -2 V-3.5 a2.5 2.5 0 0 1 5 0 V-2",
-  sport: "M-6 0 H6 M-4.5 -3 V3 M4.5 -3 V3 M-2.5 -1.5 V1.5 M2.5 -1.5 V1.5",
-  park: "M0 -6 L5 2 H-5 Z M0 2 V6",
-  transport: "M-5 -5 H5 V3 H-5 Z M-5 -1 H5 M-3 5 V3 M3 5 V3",
-  health: "M-1.5 -5 H1.5 V-1.5 H5 V1.5 H1.5 V5 H-1.5 V1.5 H-5 V-1.5 H-1.5 Z",
-};
+import Link from "next/link";
+import { CATS, ICON, POIS, type Cat } from "@/lib/content/location";
 
 /* deterministic little houses for the pastel quarters */
 function quarter(x: number, y: number, w: number, h: number, seed: number, fill: string) {
@@ -147,7 +110,15 @@ function MapSvg({ cat, active, setActive }: { cat: Cat | "all"; active: string |
   );
 }
 
-export function Infrastructure() {
+export function Infrastructure({
+  title = "Everything within a short walk",
+  text = `Schools, shops, a clinic and the Blue Lake park are all within 15 minutes on foot, so weekends are for the water – not for errands.`,
+  more = true,
+}: {
+  title?: string;
+  text?: string;
+  more?: boolean;
+}) {
   const [cat, setCat] = useState<Cat | "all">("all");
   const [active, setActive] = useState<string | null>(null);
   const full = useRef<HTMLDialogElement>(null);
@@ -158,11 +129,10 @@ export function Infrastructure() {
       <div className="grid-12 gap-y-8">
         <div className="col-span-4 md:col-span-12 xl:col-span-4">
           <Reveal as="h2" className="t-h1">
-            Developed infrastructure
+            {title}
           </Reveal>
           <Reveal as="p" delay={100} className="t-body mt-6 max-w-[44ch]">
-            Now you can enjoy the outdoors much more often and explore new routes with your family, since most active
-            recreation areas are located very close to home.
+            {text}
           </Reveal>
           <div className="mt-8 flex flex-wrap gap-1" role="toolbar" aria-label="Filter places">
             {CATS.map((c) => (
@@ -192,9 +162,11 @@ export function Infrastructure() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-2 sm:flex-row xl:flex-col xl:items-start">
-            <a href="#contacts" className="btn btn-solid btn-sm sm:w-56">
-              Learn more
-            </a>
+            {more && (
+              <Link href="/location" className="btn btn-solid btn-sm sm:w-56">
+                About the location
+              </Link>
+            )}
             <button type="button" className="btn btn-line btn-sm sm:w-56" onClick={() => full.current?.showModal()}>
               Open full map
             </button>

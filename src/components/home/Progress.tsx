@@ -1,38 +1,29 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import construction from "@/assets/photos/construction.jpg";
 import genplanHighlight from "@/assets/photos/genplan-highlight.jpg";
 import hero from "@/assets/photos/hero.jpg";
-import comfort from "@/assets/photos/comfort-and-safety.jpg";
-import cityView from "@/assets/photos/city-view.jpg";
+import { REPORTS } from "@/lib/content/project";
 import { Reveal } from "@/components/ui/Reveal";
 import { Squiggle } from "@/components/ui/Doodles";
 import { IconArrowLeft, IconArrowRight } from "@/components/ui/Icons";
 import { cx } from "@/lib/format";
 import { useLead } from "@/components/forms/LeadProvider";
 
-const QUARTERS: Record<string, { src: StaticImageData; alt: string; pos?: string }[]> = {
-  "Q4 2026": [
-    { src: construction, alt: "Completed courtyard between the houses of the first stage" },
-    { src: genplanHighlight, alt: "Aerial view: houses of the first stage highlighted" },
-    { src: hero, alt: "Street view of the first stage at dusk", pos: "50% 60%" },
-  ],
-  "Q2 2026": [
-    { src: comfort, alt: "Second stage: boulevard and houses under construction", pos: "50% 70%" },
-    { src: cityView, alt: "View from the upper floors", pos: "50% 40%" },
-  ],
-};
+const QUARTERS = Object.fromEntries(REPORTS.map((r) => [r.quarter, r.photos]));
+const PHOTO_COUNT = REPORTS.reduce((n, r) => n + r.photos.length, 0);
 const CAMERAS = [
   { src: genplanHighlight, alt: "Camera 1: general view" },
   { src: construction, alt: "Camera 2: courtyard" },
   { src: hero, alt: "Camera 3: street", pos: "50% 60%" },
 ];
 
-export function Progress() {
+export function Progress({ heading = true }: { heading?: boolean }) {
   const [mode, setMode] = useState<"photo" | "live">("photo");
-  const [q, setQ] = useState("Q4 2026");
+  const [q, setQ] = useState(REPORTS[0].quarter);
   const [i, setI] = useState(0);
   const open = useLead();
   const slides = mode === "photo" ? QUARTERS[q] : CAMERAS;
@@ -65,13 +56,20 @@ export function Progress() {
   );
 
   return (
-    <section id="progress" className="wrap section-y">
-      <Reveal as="h2" className="t-h1 mb-8 border-b border-ash-12 pb-8 md:mb-10 md:pb-12">
-        Construction progress
-      </Reveal>
+    <section id="progress" className={heading ? "wrap section-y" : "wrap pb-20 md:pb-28"} aria-label={heading ? undefined : "Photo reports and cameras"}>
+      {heading && (
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-ash-12 pb-8 md:mb-10 md:pb-12">
+          <Reveal as="h2" className="t-h1">
+            Construction progress
+          </Reveal>
+          <Link href="/progress" className="link-u t-ui hover:opacity-60">
+            All reports and milestones
+          </Link>
+        </div>
+      )}
       <div className="grid-12 gap-y-2">
         <div role="tablist" className="col-span-4 flex gap-2 md:col-span-12 xl:col-span-3 xl:flex-col">
-          {tab("photo", "01", "285 photos", "Photo report")}
+          {tab("photo", "01", `${PHOTO_COUNT} photos`, "Photo report")}
           {tab("live", "02", "3 cameras", "Broadcast")}
         </div>
         <Reveal className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-sm bg-surface md:col-span-12 md:aspect-[16/7] xl:col-span-9">

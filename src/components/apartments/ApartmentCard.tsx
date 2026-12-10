@@ -4,6 +4,7 @@ import type { Apartment } from "@/lib/apartments";
 import { pricePerM2, titleOf } from "@/lib/apartments";
 import { money } from "@/lib/format";
 import { FavoriteButton } from "./FavoriteButton";
+import { CompareButton } from "./CompareButton";
 
 export function ApartmentCard({ a, priority }: { a: Apartment; priority?: boolean }) {
   const shown = a.advantages.slice(0, 2);
@@ -19,6 +20,7 @@ export function ApartmentCard({ a, priority }: { a: Apartment; priority?: boolea
           className="img-zoom h-[74%] w-[78%] object-contain"
         />
         <FavoriteButton id={a.id} className="absolute right-3 top-3 z-10 h-9 w-9" />
+        <CompareButton id={a.id} label={false} className="absolute left-3 top-3 z-10 h-9 w-9 opacity-0 transition-opacity group-hover:opacity-100 aria-pressed:opacity-100 focus-visible:opacity-100 max-xl:opacity-100" />
       </div>
 
       <h3 className="mt-4 text-[16px] leading-tight tracking-[-0.02em] xl:mt-5 xl:text-[18px]">

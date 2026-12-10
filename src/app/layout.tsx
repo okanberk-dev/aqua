@@ -7,19 +7,34 @@ import { CallButton } from "@/components/layout/CallButton";
 import { LeadProvider } from "@/components/forms/LeadProvider";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/url";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { organization, website } from "@/lib/schema";
+import { CompareBar } from "@/components/apartments/CompareBar";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${site.brand} Residence – ${site.tagline}`,
-    template: `%s · ${site.brand} Residence`,
+    default: `${site.name} – lakeside apartments in ${site.location.city}`,
+    template: `%s · ${site.name}`,
   },
   description: site.description,
+  applicationName: site.name,
+  category: "real estate",
+  other: {
+    "geo.region": site.location.country,
+    "geo.placename": site.location.city,
+    ...(site.location.geo
+      ? {
+          "geo.position": `${site.location.geo.lat};${site.location.geo.lng}`,
+          ICBM: `${site.location.geo.lat}, ${site.location.geo.lng}`,
+        }
+      : {}),
+  },
   openGraph: {
-    title: `${site.brand} Residence`,
+    title: site.name,
     description: site.description,
     type: "website",
-    siteName: `${site.brand} Residence`,
+    siteName: site.name,
     locale: "en_GB",
   },
   twitter: { card: "summary_large_image" },
@@ -37,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   });
 
   return (
-    <html lang="en" className="h-full">
+    <html lang="en-GB" className="h-full">
       <body className="flex min-h-full flex-col">
         <LeadProvider>
           <a
@@ -52,6 +67,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <Footer />
           <CallButton />
+          <CompareBar />
+          <JsonLd data={[organization(), website()]} />
         </LeadProvider>
       </body>
     </html>

@@ -122,10 +122,11 @@ export function Header() {
                   <Link
                     href={item.href}
                     onClick={closeMenu}
-                    className="group flex items-baseline gap-4 py-4 md:gap-6 md:py-5"
+                    aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
+                    className="group flex items-baseline gap-4 py-3.5 aria-[current=page]:text-teal md:gap-6 md:py-4"
                   >
                     <span className="t-label w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="relative text-[clamp(24px,3.2vw,44px)] uppercase leading-none tracking-[-0.06em] font-light">
+                    <span className="relative text-[clamp(22px,2.8vw,38px)] font-light uppercase leading-none tracking-[-0.06em]">
                       {item.label}
                       <Squiggle className="absolute -bottom-2 left-0 h-3 w-full opacity-0 transition-opacity group-hover:opacity-100" instant />
                     </span>
