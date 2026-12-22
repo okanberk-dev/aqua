@@ -44,7 +44,7 @@ Bu belge sitenin görünümü için tek doğruluk kaynağıdır. Değerler `src/
 
 ## 3. Renk
 
-Renkler `hero.jpg` ve `horizon.jpg` fotoğraflarından ölçülerek seçildi.
+Renkler akşam fotoğraflarından (`hero.jpg` ve artık depoda olmayan bir ufuk fotoğrafı) ölçülerek seçildi.
 
 | Rol | Ad | Değer | Karşıtlık ve sınır |
 |---|---|---|---|
@@ -175,7 +175,6 @@ Renkler `hero.jpg` ve `horizon.jpg` fotoğraflarından ölçülerek seçildi.
 ## 9. Bilinen zayıflıklar
 
 - `construction.jpg` ve `streets.jpg` başka mimariye ait binalar gösteriyor. Altyazılar bunu gizlemeyecek biçimde yazıldı; gerçek şantiye ve çevre fotoğraflarıyla değişmeli.
-- `city-view.jpg` (gökdelenler) projenin çevresine uymuyor; hiçbir sayfada kullanılmıyor.
 - Ev 1 ve 2 fotoğrafta beyaz, çizimde mavi gridir. Beyaz duvarda yanan pencere seçilmiyordu (3:1 kuralı).
 - Dairenin cephedeki sütunu daire numarasından gelir. Gerçek kat planı bağlanınca `bayOf()` (`src/lib/apartments.ts`) güncellenmeli.
 - Planlar örnek veriye göre çizildi. Gerçek planlar gelince `src/lib/plans.ts` içindeki ölçüler değişmeli; etiketlerin yeri de yeniden bakılmalı.
