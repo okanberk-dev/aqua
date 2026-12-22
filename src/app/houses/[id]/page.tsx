@@ -1,159 +1,188 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import genplan from "@/assets/photos/genplan.jpg";
-import { HOUSES, HOUSE_INFO, HOUSE_PROGRESS, ROOM_TYPES, byHouse, getHouse, statsOf } from "@/lib/apartments";
-import { area, cx, money } from "@/lib/format";
-import { pageMeta } from "@/lib/seo";
-import { houseNode } from "@/lib/schema";
-import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
+import { Facade } from "@/components/facade/Facade";
+import { LeadButton } from "@/components/forms/LeadProvider";
+import { HomesTable } from "@/components/homes/HomesTable";
 import { Facts } from "@/components/page/Facts";
+import { crumbs } from "@/components/page/PageIntro";
 import { SectionHead } from "@/components/page/SectionHead";
-import { CtaBlock } from "@/components/page/CtaBlock";
-import { Catalog } from "@/components/apartments/Catalog";
+import { VisitBand } from "@/components/page/VisitBand";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SitePlan } from "@/components/site/SitePlan";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { HOUSES, HOUSE_INFO, HOUSE_PROGRESS, ROOM_TYPES, byHouse, getHouse, statsOf, type House } from "@/lib/apartments";
+import { area, money, plural } from "@/lib/format";
+import { ID, homeItems, houseNode, itemList, offersOf, pageGraph } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return HOUSES.map((h) => ({ id: h.id }));
 }
 
+const metaOf = (h: House) => {
+  const s = statsOf(byHouse(h.id));
+  return {
+    title: `House ${h.id}: ${s.count} homes, keys ${h.keys}`,
+    description: `House ${h.id} of ${site.name} in ${site.location.city}: ${h.floors} floors, ${HOUSE_INFO[h.id].facade}. ${s.count} homes for sale, ${money(s.minPrice)} to ${money(s.maxPrice)}, keys ${h.keys}.`,
+    path: `/houses/${h.id}`,
+    card: `house-${h.id}`,
+  };
+};
+
 export async function generateMetadata({ params }: PageProps<"/houses/[id]">): Promise<Metadata> {
   const h = getHouse((await params).id);
-  if (!h) return { title: "Not found" };
-  const s = statsOf(byHouse(h.id));
-  const info = HOUSE_INFO[h.id];
-  return pageMeta({
-    title: `House ${h.id}: ${h.floors} floors, keys ${h.keys}`,
-    description: `House ${h.id} of ${site.name}: ${h.floors} floors, ${info.facade}. ${s.count} apartments on sale from ${money(s.minPrice)}, keys ${h.keys}.`,
-    path: `/houses/${h.id}`,
-  });
+  return h ? pageMeta(metaOf(h)) : { title: "There is no such house" };
 }
 
 export default async function HousePage({ params }: PageProps<"/houses/[id]">) {
   const h = getHouse((await params).id);
   if (!h) notFound();
-  const list = byHouse(h.id);
-  const s = statsOf(list);
+  const homes = byHouse(h.id).sort((a, b) => a.price - b.price);
+  const s = statsOf(homes);
   const info = HOUSE_INFO[h.id];
   const done = HOUSE_PROGRESS[h.id];
-  const idx = HOUSES.findIndex((x) => x.id === h.id);
-  const prev = HOUSES[(idx - 1 + HOUSES.length) % HOUSES.length];
-  const next = HOUSES[(idx + 1) % HOUSES.length];
-  const mix = ROOM_TYPES.map((t) => ({ t, s: statsOf(list.filter((a) => a.rooms === t.rooms)) })).filter((x) => x.s.count);
+  const i = HOUSES.findIndex((x) => x.id === h.id);
+  const prev = HOUSES[i - 1];
+  const next = HOUSES[i + 1];
+  const mix = ROOM_TYPES.map((t) => ({ t, s: statsOf(homes.filter((a) => a.rooms === t.rooms)) })).filter((x) => x.s.count);
+  const path = crumbs({ href: "/genplan", label: "Site plan" }, { label: `House ${h.id}` });
+  const meta = metaOf(h);
 
   return (
     <>
-      <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { href: "/genplan", label: "General plan" }, { label: `House ${h.id}` }]}
-        title={`House ${h.id}`}
-        lead={`House ${h.id} is a ${h.floors}-floor building in stage ${info.stage} of ${site.name}, with a facade of ${info.facade}. On the ground floor there is a ${info.ground}; windows look onto ${info.view}. Keys are handed over in ${h.keys}; ${s.count} apartments are on sale from ${money(s.minPrice)}.`}
-      >
-        <div className="col-span-4 md:col-span-12">
+      <header className="on-dusk bg-dusk">
+        <div className="wrap grid items-end gap-x-16 gap-y-10 pt-5 md:pt-7 lg:grid-cols-2 xl:gap-x-24">
+          <div className="lg:pb-16">
+            <Breadcrumbs items={path} />
+            <h1 className="t-display mt-8 md:mt-16">House {h.id}</h1>
+            <p data-answer className="t-lead mt-5 max-w-[52ch]">
+              {h.floors} floors of {info.facade}, in stage {info.stage} of {site.name}. {plural(s.count, "home")} are for sale, from {money(s.minPrice)} to {money(s.maxPrice)}, with keys in {h.keys}. The drawing shows it at dusk: every lit window is one of them.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#homes" className="btn btn-solid">
+                See the {plural(s.count, "home")}
+              </a>
+              <LeadButton kind="visit" context={`House ${h.id}`} className="btn btn-line">
+                Book a visit
+              </LeadButton>
+            </div>
+          </div>
+          <Facade house={h} lit={homes} numbered className="mx-auto max-h-[720px] w-full max-w-[520px]" />
+        </div>
+      </header>
+
+      <section aria-labelledby="about-house" className="wrap grid gap-x-16 gap-y-12 py-16 md:py-24 lg:grid-cols-2 xl:gap-x-24">
+        <div>
+          <h2 id="about-house" className="t-h2 mb-6">
+            About the house
+          </h2>
           <Facts
             items={[
-              ["Floors", String(h.floors)],
-              ["Keys", h.keys],
               ["Built", `${done}%`],
-              ["On sale", `${s.count} apartments`],
-              ["Price from", money(s.minPrice)],
+              ["Keys", h.keys],
+              ["Ground floor", info.ground],
+              ["Looks onto", info.view],
+              ["Parking", "Underground, by lift"],
             ]}
           />
+          <Link href="/progress" className="link mt-4 inline-flex min-h-11 items-center">
+            Building reports
+          </Link>
         </div>
-      </PageIntro>
-
-      <section className="wrap pb-20 md:pb-28" aria-label="Position on the general plan">
-        <div className="grid-12 gap-y-6">
-          <div className="relative col-span-4 overflow-hidden rounded-card md:col-span-8">
-            <Image src={genplan} alt={`General plan of ${site.name} with House ${h.id} marked`} sizes="(min-width: 768px) 66vw, 100vw" placeholder="blur" className="h-auto w-full" />
-            {HOUSES.map((x) => (
-              <Link
-                key={x.id}
-                href={`/houses/${x.id}`}
-                aria-current={x.id === h.id ? "page" : undefined}
-                className={cx(
-                  "t-ui absolute flex h-8 -translate-x-1/2 -translate-y-1/2 items-center rounded-sm border px-3 shadow-[0_2px_10px_rgb(0_0_0/0.12)] transition-colors",
-                  x.id === h.id ? "z-10 border-ink bg-ink text-white" : "border-white bg-white/80 text-ink hover:bg-white max-md:hidden",
-                )}
-                style={{ left: `${x.pin.x}%`, top: `${x.pin.y}%` }}
-              >
-                House {x.id}
-              </Link>
-            ))}
-          </div>
-          <div className="col-span-4 flex flex-col justify-between gap-8">
-            <div>
-              <p className="t-label">Construction</p>
-              <div className="mt-4 flex items-baseline justify-between">
-                <span className="t-h2">{done}%</span>
-                <span className="t-ui">keys {h.keys}</span>
-              </div>
-              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ash-12">
-                <div className="h-full rounded-full bg-teal" style={{ width: `${done}%` }} />
-              </div>
-              <Link href="/progress" className="link-u t-ui mt-5 inline-block hover:opacity-60">
-                Photo reports
-              </Link>
-            </div>
-            <dl className="flex flex-col">
-              {[
-                ["Facade", info.facade],
-                ["Ground floor", info.ground],
-                ["Views", info.view],
-                ["Parking", "Underground, with lift access"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-6 border-t border-ash-12 py-3 text-[13px] xl:text-[14px]">
-                  <dt className="text-ash-40">{k}</dt>
-                  <dd className="text-right">{v}</dd>
-                </div>
+        <div>
+          <h2 className="t-h2 mb-6">What is for sale</h2>
+          <table className="table">
+            <caption className="sr-only">Homes for sale in House {h.id} by type</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col" className="n">
+                  Homes
+                </th>
+                <th scope="col" className="n max-sm:hidden">
+                  Area
+                </th>
+                <th scope="col" className="n">
+                  From
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {mix.map(({ t, s: ts }) => (
+                <tr key={t.slug}>
+                  <th scope="row">
+                    <Link href={`/floor-plans/${t.slug}`} className="link">
+                      {t.plural}
+                    </Link>
+                  </th>
+                  <td className="n">{ts.count}</td>
+                  <td className="n max-sm:hidden">
+                    {Math.floor(ts.minArea) === Math.ceil(ts.maxArea) - 1 ? area(Math.round(ts.minArea)) : `${Math.floor(ts.minArea)}–${area(Math.ceil(ts.maxArea))}`}
+                  </td>
+                  <td className="n">{money(ts.minPrice)}</td>
+                </tr>
               ))}
-            </dl>
-          </div>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      {mix.length > 0 && (
-        <section className="wrap pb-20 md:pb-28" aria-labelledby="mix">
-          <SectionHead id="mix" title="Apartment mix" />
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {mix.map(({ t, s: ts }) => (
-              <li key={t.slug}>
-                <Link href={`/floor-plans/${t.slug}`} className="flex h-full flex-col justify-between gap-8 rounded-sm bg-surface-2 p-5 transition-colors hover:bg-surface">
-                  <span className="t-ui">{t.plural}</span>
-                  <span>
-                    <span className="block text-[clamp(22px,2vw,36px)] tracking-[-0.04em]">{ts.count} on sale</span>
-                    <span className="t-label mt-2 block">
-                      {area(Math.floor(ts.minArea))}–{area(Math.ceil(ts.maxArea))} · from {money(ts.minPrice)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="on-sale">
-        <SectionHead id="on-sale" title={`Apartments in House ${h.id}`} />
-        <Catalog source={list} syncUrl={false} emptyText={`No apartments in House ${h.id} match these filters`} />
+      <section aria-labelledby="homes" className="wrap scroll-mt-24 pb-16 md:pb-24">
+        <SectionHead
+          id="homes"
+          title={`${plural(s.count, "home")} in House ${h.id}`}
+          text="Lowest price first."
+          action={
+            <Link href={`/apartments?house=${h.id}`} className="btn btn-line">
+              Show with floor plans
+            </Link>
+          }
+        />
+        <HomesTable homes={homes} caption={`Homes for sale in House ${h.id}`} hide={["house", "keys"]} />
       </section>
 
-      <nav aria-label="Other houses" className="wrap flex items-center justify-between gap-4 border-t border-ash-12 py-6">
-        <Link href={`/houses/${prev.id}`} className="t-ui hover:opacity-60">
-          ← House {prev.id}
+      <section aria-labelledby="where">
+        <div className="wrap">
+          <SectionHead id="where" title="Where it stands" text="House 6 is nearest to the lake, Houses 1 and 2 are on the boulevard." />
+        </div>
+        <SitePlan current={h.id} />
+      </section>
+
+      <nav aria-label="Other houses" className="wrap flex flex-wrap items-center justify-between gap-4 py-10">
+        {prev ? (
+          <Link href={`/houses/${prev.id}`} className="btn btn-line">
+            House {prev.id}
+          </Link>
+        ) : (
+          <span />
+        )}
+        <Link href="/genplan" className="link inline-flex min-h-11 items-center">
+          All six houses
         </Link>
-        <Link href="/genplan" className="t-label hover:text-ink">
-          All houses
-        </Link>
-        <Link href={`/houses/${next.id}`} className="t-ui hover:opacity-60">
-          House {next.id} →
-        </Link>
+        {next ? (
+          <Link href={`/houses/${next.id}`} className="btn btn-line">
+            House {next.id}
+          </Link>
+        ) : (
+          <span />
+        )}
       </nav>
 
-      <CtaBlock title={`Visit House ${h.id}`} text="Our managers will show you the house, the courtyard and the apartments that are still available." context={`House ${h.id}`} button="Book a visit" />
+      <VisitBand title={`Walk around House ${h.id}`} text={`We show you the house, the courtyard and a show flat of the type you are looking for. It takes about 40 minutes.`} context={`House ${h.id}`} />
 
-      <JsonLd data={houseNode(h, s.count)} />
+      <JsonLd
+        data={pageGraph({
+          ...meta,
+          type: "CollectionPage",
+          name: meta.title,
+          crumbs: path,
+          main: ID.house(h.id),
+          props: offersOf(homes),
+          extra: [houseNode(h), itemList(meta.path, `Homes for sale in House ${h.id}`, homeItems(homes))],
+        })}
+      />
     </>
   );
 }

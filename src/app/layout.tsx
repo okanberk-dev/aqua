@@ -1,25 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { preload } from "react-dom";
+import localFont from "next/font/local";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { CallButton } from "@/components/layout/CallButton";
+import { CompareBar } from "@/components/homes/CompareBar";
 import { LeadProvider } from "@/components/forms/LeadProvider";
-import { site } from "@/lib/site";
-import { siteUrl } from "@/lib/url";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organization, website } from "@/lib/schema";
-import { CompareBar } from "@/components/apartments/CompareBar";
+import { site } from "@/lib/site";
+import { siteUrl } from "@/lib/url";
+
+const besley = localFont({
+  src: "../fonts/besley-latin.woff2",
+  weight: "400 900",
+  variable: "--font-besley",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+const cabin = localFont({
+  src: "../fonts/cabin-latin.woff2",
+  weight: "400 700",
+  variable: "--font-cabin",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: `${site.name} – lakeside apartments in ${site.location.city}`,
-    template: `%s · ${site.name}`,
-  },
+  title: { default: `New flats by Blue Lake in ${site.location.city} | ${site.name}`, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
   category: "real estate",
+  publisher: site.developer.name,
+  formatDetection: { telephone: false, address: false, email: false, date: false },
+  robots: { index: true, follow: true, googleBot: { "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
   other: {
     "geo.region": site.location.country,
     "geo.placename": site.location.city,
@@ -30,35 +44,16 @@ export const metadata: Metadata = {
         }
       : {}),
   },
-  openGraph: {
-    title: site.name,
-    description: site.description,
-    type: "website",
-    siteName: site.name,
-    locale: "en_GB",
-  },
-  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#ffffff",
-};
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  preload("/fonts/jetbrains-mono-latin-wght-normal.woff2", {
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  });
-
   return (
-    <html lang="en-GB" className="h-full">
+    <html lang="en-GB" data-scroll-behavior="smooth" className={`${besley.variable} ${cabin.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <LeadProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
-          >
+          <a href="#main" className="btn btn-solid sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
             Skip to content
           </a>
           <Header />
@@ -66,7 +61,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
-          <CallButton />
           <CompareBar />
           <JsonLd data={[organization(), website()]} />
         </LeadProvider>

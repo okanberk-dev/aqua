@@ -1,61 +1,65 @@
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
 
-export const metadata = pageMeta({
+const META = {
   title: "Privacy notice",
-  description: `How ${site.developer.name} handles the personal data you send through the ${site.name} website.`,
+  description: `What ${site.developer.name} does with the details you send through the website of ${site.name}: what we collect, why, for how long, and how to have it deleted.`,
   path: "/privacy",
-});
+  card: "privacy",
+};
+export const metadata = pageMeta(META);
 
 const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "Who we are",
-    p: [`${site.developer.name} runs this website and is responsible for the personal data you send through it. You can reach us at ${site.email.toLowerCase()} or ${site.phone.display}.`],
+    p: [`${site.developer.name} runs this website and is responsible for the details you send through it. Write to ${site.email} or call ${site.phone.display}.`],
   },
   {
     h: "What we collect",
     p: [
-      "When you fill in a form we receive your name, phone number and, if you give it, your e-mail address and a comment. We also note which page and apartment the request came from.",
-      "Your favourites and comparison list are stored only in your own browser (local storage) and are never sent to us.",
+      "When you send a form, we receive your name and phone number, your e-mail address and message if you give them, and the page or home the form was opened from.",
+      "Your saved homes and your comparison stay in your own browser (local storage). They are never sent to us.",
     ],
   },
   {
     h: "Why we use it",
-    p: ["Only to answer your request: to call you back, send plans and prices, book a visit or prepare an offer. We do not sell your data and do not use it for unrelated advertising."],
+    p: ["To answer you: to call back, send plans and prices, agree a visit or prepare an offer. We do not sell your details, and we do not use them for unrelated advertising."],
   },
   {
     h: "How long we keep it",
-    p: ["Requests that do not lead to a purchase are deleted after 12 months. If you buy an apartment, we keep the data for as long as the law requires for the contract."],
+    p: ["If you do not buy a home, we delete your request after 12 months. If you do, we keep the details for as long as the law requires for the contract."],
   },
   {
-    h: "Your rights",
-    p: ["You can ask us at any time to see, correct or delete your data, or to stop contacting you. Write to the e-mail address above and we will reply within 30 days."],
+    h: "What you can ask for",
+    p: ["You can ask us at any time to show, correct or delete your details, or to stop contacting you. We answer within 30 days."],
   },
   {
     h: "Cookies",
-    p: ["The website uses only the storage it needs to work. We do not set advertising or tracking cookies."],
+    p: ["This website sets no advertising or tracking cookies. It only uses the browser storage it needs for saved homes and the comparison."],
   },
 ];
 
 export default function PrivacyPage() {
+  const path = crumbs({ label: "Privacy" });
   return (
     <>
-      <PageIntro crumbs={[{ href: "/", label: "Main" }, { label: "Privacy" }]} title="Privacy notice" lead={`This notice explains what happens to the data you send through the ${site.name} website.`} />
-      <section className="wrap pb-20 md:pb-28">
-        <div className="max-w-[720px]">
-          {SECTIONS.map((s) => (
-            <div key={s.h} className="border-t border-ash-12 py-8">
-              <h2 className="t-h3">{s.h}</h2>
+      <PageIntro path={path} title="Privacy notice" lead="We use what you send us to answer you, and for nothing else. Your saved homes never leave your browser." updated />
+      <div className="wrap pb-20 md:pb-32">
+        {SECTIONS.map((s) => (
+          <section key={s.h} aria-label={s.h} className="grid gap-x-12 gap-y-3 border-t border-line py-8 lg:grid-cols-12">
+            <h2 className="t-h3 lg:col-span-4">{s.h}</h2>
+            <div className="flex max-w-[66ch] flex-col gap-3 lg:col-span-8">
               {s.p.map((t) => (
-                <p key={t} className="t-body mt-4 !text-[14px] xl:!text-[16px]">
-                  {t}
-                </p>
+                <p key={t}>{t}</p>
               ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        ))}
+      </div>
+      <JsonLd data={pageGraph({ ...META, name: META.title, crumbs: path })} />
     </>
   );
 }

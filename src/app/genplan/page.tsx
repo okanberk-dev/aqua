@@ -1,110 +1,134 @@
 import Link from "next/link";
-import { HOUSES, HOUSE_INFO, HOUSE_PROGRESS, byHouse, statsOf } from "@/lib/apartments";
-import { money } from "@/lib/format";
-import { pageMeta } from "@/lib/seo";
-import { houseNode, residence } from "@/lib/schema";
-import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
+import { FaqList } from "@/components/page/FaqList";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
 import { SectionHead } from "@/components/page/SectionHead";
-import { CtaBlock } from "@/components/page/CtaBlock";
-import { Genplan } from "@/components/home/Genplan";
+import { VisitBand } from "@/components/page/VisitBand";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Reveal } from "@/components/ui/Reveal";
-import { IconArrowRight } from "@/components/ui/Icons";
+import { COURTYARD, SitePlan, TextColumns } from "@/components/site/SitePlan";
+import { HOUSES, HOUSE_INFO, HOUSE_PROGRESS, byHouse, statsOf } from "@/lib/apartments";
+import type { QA } from "@/lib/content/purchase";
+import { cap, money } from "@/lib/format";
+import { ID, faqPage, houseNode, pageGraph, residence } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: "General plan: six houses around a car-free courtyard",
-  description: `The general plan of ${site.name}: ${HOUSES.length} houses of 9–14 floors in three stages, keys from Q4 2026. See what is on sale in each house.`,
+const META = {
+  title: "Site plan: six houses, one courtyard",
+  description: `Site plan of ${site.name} in ${site.location.city}: six houses of 9 to 14 floors around a car-free courtyard, built in three stages with keys from Q4 2026 to Q4 2027.`,
   path: "/genplan",
-});
+  card: "genplan",
+};
+export const metadata = pageMeta(META);
 
 const STAGES = [
-  { n: 1, houses: ["1", "2"], keys: "Q4 2026", text: "The boulevard side with the sales pavilion, a café and the grocery store." },
-  { n: 2, houses: ["3", "4"], keys: "Q2 2027", text: "Around the sports ground, with the kindergarten and a co-working space." },
-  { n: 3, houses: ["5", "6"], keys: "Q4 2027", text: "The lake side: the tallest houses, the square and the eco-trail entrance." },
+  { stage: 1, houses: "Houses 1 and 2", keys: "Q4 2026", text: "On the boulevard, next to the sales pavilion. A café, a pharmacy and a grocery shop open on their ground floors." },
+  { stage: 2, houses: "Houses 3 and 4", keys: "Q2 2027", text: "Around the sports ground. The kindergarten and a co-working room for residents open together with the houses." },
+  { stage: 3, houses: "Houses 5 and 6", keys: "Q4 2027", text: "On the side of the lake, with a square, a bakery and the entrance to the eco-trail. House 6 is the tallest." },
 ];
 
-export default function GenplanPage() {
+const FAQ: QA[] = [
+  { q: "Can I drive into the courtyard?", a: "No. Cars go straight into the underground car park, and a lift takes you from there to your floor. The courtyard has only paths, lawns and playgrounds." },
+  { q: "Which house is closest to the lake?", a: "House 6. It is also the tallest, with 14 floors, and has a view of Blue Lake from the upper ones." },
+  { q: "Is there a kindergarten in the neighbourhood?", a: "Yes, on the ground floor of House 3, for 120 children. It opens together with stage 2, in Q2 2027." },
+];
+
+export default function SitePlanPage() {
+  const path = crumbs({ label: "Site plan" });
   return (
     <>
       <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { label: "General plan" }]}
-        title="General plan"
-        lead={`${site.name} consists of ${HOUSES.length} houses of 9 to 14 floors, built in three stages around a car-free courtyard with a sports ground. Cars park underground; above ground there are only paths, playgrounds and gardens. Keys are handed over from Q4 2026 to Q4 2027.`}
+        path={path}
+        title="Six houses around one courtyard"
+        lead={`${site.name} has six houses of 9 to 14 floors, built in three stages. Cars go underground, so between the houses there are only paths, lawns, playgrounds and a sports ground. Choose a house to see its homes.`}
       />
+      <SitePlan preload />
+      <TextColumns items={COURTYARD} as="h2" className="wrap mt-12 md:mt-16" />
 
-      <Genplan heading={false} />
-
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="stages">
-        <SectionHead id="stages" title="Three stages" text="Each stage is two houses with its own courtyard section, completed together." />
-        <ol className="grid-12 gap-y-2">
-          {STAGES.map((st, i) => (
-            <Reveal as="li" key={st.n} delay={i * 90} className="col-span-4 flex min-h-[220px] flex-col justify-between rounded-sm bg-surface-2 p-5 md:col-span-4 xl:p-6">
-              <div className="flex items-baseline justify-between">
-                <span className="t-label">Stage {st.n}</span>
-                <span className="t-ui">Keys {st.keys}</span>
-              </div>
-              <div>
-                <p className="t-h2">Houses {st.houses.join(" & ")}</p>
-                <p className="t-body mt-3">{st.text}</p>
-              </div>
-            </Reveal>
+      <section aria-labelledby="stages" className="wrap section">
+        <SectionHead id="stages" title="Three stages in one year" text="Two houses at a time, finished together with their part of the courtyard." />
+        <ol className="grid gap-x-12 gap-y-10 lg:grid-cols-3">
+          {STAGES.map((s) => (
+            <li key={s.stage} className="border-t-[3px] border-lake pt-5">
+              <p className="t-fig text-[22px]">{s.keys}</p>
+              <h3 className="t-h3 mt-4">
+                Stage {s.stage}, {s.houses}
+              </h3>
+              <p className="mt-2 max-w-[44ch]">{s.text}</p>
+            </li>
           ))}
         </ol>
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="houses">
-        <SectionHead id="houses" title="Houses" />
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left">
-            <thead>
-              <tr className="t-label border-b border-ash-12">
-                {["House", "Floors", "Stage", "Keys", "Built", "On sale", "Price from", ""].map((h) => (
-                  <th key={h} scope="col" className="py-3 pr-4 font-normal">
-                    {h}
+      <section aria-labelledby="houses" className="wrap pb-16 md:pb-24 xl:pb-32">
+        <SectionHead id="houses" title="The houses side by side" />
+        <table className="table">
+          <caption className="sr-only">The six houses with floors, keys, building progress, homes for sale and lowest price</caption>
+          <thead>
+            <tr>
+              <th scope="col">House</th>
+              <th scope="col" className="n max-sm:hidden">
+                Floors
+              </th>
+              <th scope="col" className="max-lg:hidden lg:!pl-8">
+                Facade
+              </th>
+              <th scope="col" className="max-md:hidden">
+                Ground floor
+              </th>
+              <th scope="col" className="n max-md:hidden">
+                Built
+              </th>
+              <th scope="col" className="n max-sm:hidden">
+                Keys
+              </th>
+              <th scope="col" className="n">
+                Homes
+              </th>
+              <th scope="col" className="n">
+                From
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {HOUSES.map((h) => {
+              const s = statsOf(byHouse(h.id));
+              const info = HOUSE_INFO[h.id];
+              return (
+                <tr key={h.id} className="relative hover:bg-mist">
+                  <th scope="row">
+                    <Link href={`/houses/${h.id}`} className="link after:absolute after:inset-0 after:content-['']">
+                      House {h.id}
+                    </Link>
+                    <span className="t-small mt-1 block font-normal text-lake-soft sm:hidden">
+                      {h.floors} floors, {h.keys}
+                    </span>
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {HOUSES.map((h) => {
-                const s = statsOf(byHouse(h.id));
-                return (
-                  <tr key={h.id} className="group border-b border-ash-12 text-[13px] xl:text-[15px]">
-                    <th scope="row" className="py-5 pr-4 font-normal">
-                      <Link href={`/houses/${h.id}`} className="t-ui hover:opacity-60">
-                        House {h.id}
-                      </Link>
-                    </th>
-                    <td className="pr-4">{h.floors}</td>
-                    <td className="pr-4">{HOUSE_INFO[h.id].stage}</td>
-                    <td className="pr-4">{h.keys}</td>
-                    <td className="pr-4">
-                      <span className="flex items-center gap-2">
-                        <span className="h-1 w-16 overflow-hidden rounded-full bg-ash-12">
-                          <span className="block h-full bg-teal" style={{ width: `${HOUSE_PROGRESS[h.id]}%` }} />
-                        </span>
-                        {HOUSE_PROGRESS[h.id]}%
-                      </span>
-                    </td>
-                    <td className="pr-4">{s.count}</td>
-                    <td className="pr-4">{money(s.minPrice)}</td>
-                    <td className="text-right">
-                      <Link href={`/houses/${h.id}`} aria-label={`House ${h.id} details`} className="btn btn-line btn-icon !h-9 !w-9 group-hover:bg-ink group-hover:text-white">
-                        <IconArrowRight size={14} />
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  <td className="n max-sm:hidden">{h.floors}</td>
+                  <td className="max-lg:hidden lg:!pl-8">{cap(info.facade)}</td>
+                  <td className="max-md:hidden">{cap(info.ground)}</td>
+                  <td className="n max-md:hidden">{HOUSE_PROGRESS[h.id]}%</td>
+                  <td className="n max-sm:hidden">{h.keys}</td>
+                  <td className="n">{s.count}</td>
+                  <td className="n">{money(s.minPrice)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="questions" className="wrap grid gap-x-12 gap-y-10 border-t border-line py-16 md:py-24 lg:grid-cols-12">
+        <h2 id="questions" className="t-h2 lg:col-span-4">
+          About the courtyard
+        </h2>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <FaqList items={FAQ} open={1} />
         </div>
       </section>
 
-      <CtaBlock title="See the neighbourhood in 1:200" text="The model of the whole neighbourhood is in our showroom on Park Lane. Book a visit and we will walk you through all six houses." context="General plan" button="Book a visit" />
+      <VisitBand title="See the whole neighbourhood on a table" text="A 1:200 model stands in our showroom on Park Lane. We walk you through all six houses there, or on site." context="Site plan" />
 
-      <JsonLd data={[residence(), ...HOUSES.map((h) => houseNode(h, byHouse(h.id).length))]} />
+      <JsonLd data={pageGraph({ ...META, name: META.title, crumbs: path, main: ID.residence, extra: [residence(), ...HOUSES.map(houseNode), faqPage(FAQ, "/genplan")] })} />
     </>
   );
 }

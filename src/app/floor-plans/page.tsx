@@ -1,95 +1,110 @@
-import Image from "next/image";
 import Link from "next/link";
-import { LAYOUTS, ROOM_TYPES, byRooms, layoutsOf, statsOf, APARTMENTS } from "@/lib/apartments";
-import { area, money } from "@/lib/format";
-import { pageMeta } from "@/lib/seo";
-import { itemList } from "@/lib/schema";
-import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
 import { FaqList } from "@/components/page/FaqList";
-import { CtaBlock } from "@/components/page/CtaBlock";
-import { SectionHead } from "@/components/page/SectionHead";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { VisitBand } from "@/components/page/VisitBand";
+import { PlanImage } from "@/components/plan/PlanImage";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Reveal } from "@/components/ui/Reveal";
-import { IconArrowRight } from "@/components/ui/Icons";
+import { APARTMENTS, LAYOUTS, ROOM_TYPES, byRooms, layoutsOf, maxArea, minArea, minPrice, statsOf } from "@/lib/apartments";
+import type { QA } from "@/lib/content/purchase";
+import { area, money, plural } from "@/lib/format";
+import { faqPage, itemList, planNode, pageGraph } from "@/lib/schema";
+import { abs, pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
-const all = statsOf(APARTMENTS);
-
-export const metadata = pageMeta({
+const META = {
   title: "Floor plans: studios to 3-bedroom flats",
-  description: `${LAYOUTS.length} layouts in ${site.name}: studios, 1-, 2- and 3-bedroom flats from ${area(Math.floor(all.minArea))} to ${area(Math.ceil(all.maxArea))}, priced from ${money(all.minPrice)}.`,
+  description: `Nine floor plans of ${site.name} in ${site.location.city}, drawn at one scale with furniture: studios and 1 to 3-bedroom flats, ${minArea} to ${maxArea} m², from ${money(minPrice)}.`,
   path: "/floor-plans",
-});
+  card: "floor-plans",
+};
+export const metadata = pageMeta(META);
+
+const FAQ: QA[] = [
+  { q: "What does an open-plan kitchen change?", a: "The kitchen becomes part of the living room, so you get one large room in place of two small ones. Six of the nine plans are open, including all three studios. One plan each for one, two and three bedrooms has a kitchen with its own door." },
+  { q: "How high are the ceilings?", a: "2.85 m in most homes, and 3.05 m in homes marked “3 m ceilings”." },
+  { q: "Can I change the layout?", a: "You can move the partition walls inside the home as far as the building permit allows; the walls that carry the house stay. Our architects check a change for you before you buy." },
+  { q: "Which finish can I choose?", a: "Each home has one of three finishes: designer, with fitted furniture in the kitchen and hallway; ready to move in; or shell, with level walls and floors for your own design." },
+];
+
+/** width of the row of plans in cm: the two largest plans side by side, and a single plan on phones */
+const SPAN = { wide: 2760, phone: 1400 };
 
 export default function FloorPlansPage() {
-  const types = ROOM_TYPES.map((t) => ({ t, s: statsOf(byRooms(t.rooms)), layouts: layoutsOf(t.rooms) }));
+  const path = crumbs({ label: "Floor plans" });
   return (
     <>
       <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { label: "Floor plans" }]}
-        title="Floor plans"
-        lead={`${site.name} has four apartment types and ${LAYOUTS.length} layouts – from ${area(Math.floor(all.minArea))} studios to ${area(Math.ceil(all.maxArea))} 3-bedroom flats. Prices start at ${money(all.minPrice)}; every layout comes with rough, fine or designer finishing.`}
+        path={path}
+        title="Nine plans, drawn at one scale"
+        lead={`Studios and 1 to 3-bedroom flats, ${minArea} to ${area(maxArea)}, from ${money(minPrice)}. One metre is the same length on every plan on this page, and the furniture has its real size.`}
       />
 
-      <section className="wrap pb-20 md:pb-28" aria-label="Apartment types">
-        <ul className="flex flex-col gap-2">
-          {types.map(({ t, s, layouts }, i) => (
-            <Reveal as="li" key={t.slug} delay={i * 80}>
-              <Link
-                href={`/floor-plans/${t.slug}`}
-                className="group grid-12 items-center gap-y-6 rounded-sm bg-surface-2 p-5 transition-colors hover:bg-surface md:p-6 xl:p-8"
-              >
-                <div className="col-span-4 md:col-span-5 xl:col-span-4">
-                  <p className="t-label">{String(i + 1).padStart(2, "0")}</p>
-                  <h2 className="t-h2 mt-3">{t.plural}</h2>
-                  <p className="t-body mt-4 max-w-[40ch]">Best for {t.suits}.</p>
-                </div>
-                <dl className="col-span-4 grid grid-cols-3 gap-4 md:col-span-7 xl:col-span-4">
-                  {[
-                    ["On sale", String(s.count)],
-                    ["Area", `${Math.floor(s.minArea)}–${Math.ceil(s.maxArea)} m²`],
-                    ["Price from", money(s.minPrice)],
-                  ].map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="t-label">{k}</dt>
-                      <dd className="mt-2 text-[15px] tracking-[-0.02em] xl:text-[18px]">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="col-span-4 flex items-center justify-between gap-3 md:col-span-12 xl:col-span-4">
-                  <div className="flex gap-2">
-                    {layouts.slice(0, 3).map((l) => (
-                      <span key={l.key} className="flex h-20 w-20 items-center justify-center rounded-sm bg-white p-2 xl:h-24 xl:w-24">
-                        <Image src={l.image} alt="" sizes="96px" className="max-h-full w-auto object-contain" />
-                      </span>
-                    ))}
-                  </div>
-                  <span className="btn btn-line btn-icon shrink-0 group-hover:bg-ink group-hover:text-white">
-                    <IconArrowRight size={16} />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
+      {ROOM_TYPES.map((t) => {
+        const s = statsOf(byRooms(t.rooms));
+        return (
+          <section key={t.slug} aria-labelledby={t.slug} className="wrap">
+            <div className="grid gap-x-12 gap-y-8 border-t border-line py-12 md:py-16 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h2 id={t.slug} className="t-h2">
+                  {t.plural}
+                </h2>
+                <p className="mt-4 max-w-[46ch]">{t.intro}</p>
+                <p className="mt-4">
+                  <span className="t-fig text-[22px]">from {money(s.minPrice)}</span>
+                  <br />
+                  {plural(s.count, "home")} for sale, {Math.floor(s.minArea)} to {area(Math.ceil(s.maxArea))}
+                </p>
+                <Link href={`/floor-plans/${t.slug}`} className="btn btn-line mt-6">
+                  {t.plural} in detail
+                </Link>
+              </div>
+              <ul className="flex flex-wrap items-end gap-x-[2.6%] gap-y-10 lg:col-span-8">
+                {layoutsOf(t.rooms).map((l) => {
+                  const ls = statsOf(APARTMENTS.filter((a) => a.layout.key === l.key));
+                  return (
+                    <li key={l.key} className="w-[calc(var(--w)*100%/var(--span-phone))] md:w-[calc(var(--w)*100%/var(--span-wide))]" style={{ ["--w" as string]: l.w, ["--span-phone" as string]: SPAN.phone, ["--span-wide" as string]: SPAN.wide }}>
+                      <Link href={`/floor-plans/${t.slug}#${l.key}`} className="group block">
+                        <PlanImage layout={l} alt={`${t.name} of about ${l.baseArea} m²${l.outdoor ? ` with a ${l.outdoor.toLowerCase()}` : ""}`} className="block h-auto w-full" />
+                        <span className="mt-3 block border-t-[1.5px] border-lake pt-2 leading-snug">
+                          <span className="t-fig block whitespace-nowrap underline decoration-field decoration-[1.5px] underline-offset-[0.24em] group-hover:decoration-lake">
+                            {Math.floor(ls.minArea)}–{area(Math.ceil(ls.maxArea))}
+                          </span>
+                          <span className="t-small whitespace-nowrap text-lake-soft">{plural(ls.count, "home")}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
+
+      <section aria-labelledby="questions" className="wrap grid gap-x-12 gap-y-10 border-t border-line py-16 md:py-24 lg:grid-cols-12">
+        <h2 id="questions" className="t-h2 lg:col-span-4">
+          Before you choose a plan
+        </h2>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <FaqList items={FAQ} open={1} />
+          <Link href="/journal/how-to-choose-a-layout" className="btn btn-line mt-8">
+            Read the guide to layouts
+          </Link>
+        </div>
       </section>
 
-      <section className="wrap section-y !pt-0">
-        <SectionHead title="Good to know about layouts" />
-        <FaqList
-          schemaPath="/floor-plans"
-          items={[
-            { q: "What is a euro layout?", a: "The kitchen is part of a large living room. A euro 1-bedroom flat has one bedroom plus a kitchen-living room." },
-            { q: "How high are the ceilings?", a: "2.85 m in most apartments and 3.05 m in apartments marked “ceiling from 3 m”." },
-            { q: "Can I change the layout?", a: "Non-load-bearing partitions can be moved within the rules of the building permit. Our architects will help you check a change before you buy." },
-            { q: "Which finishing options are there?", a: "Rough finishing for your own design, fine finishing ready to move in, and designer finishing with built-in kitchen and hallway furniture." },
-          ]}
-        />
-      </section>
+      <VisitBand title="Walk through a plan at full size" text="Come to the show flats in House 1. Bring the size of your sofa and we will see where it fits." context="Floor plans" />
 
-      <CtaBlock title="Not sure which layout fits?" text="Tell us who will live in the apartment and we will pick three options for your budget." context="Floor plans" />
-
-      <JsonLd data={itemList("Apartment types", ROOM_TYPES.map((t) => ({ url: `/floor-plans/${t.slug}`, name: t.plural })))} />
+      <JsonLd
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          name: META.title,
+          crumbs: path,
+          main: abs("/floor-plans#list"),
+          extra: [itemList("/floor-plans", "Types of homes", ROOM_TYPES.map((t) => ({ url: `/floor-plans/${t.slug}`, name: t.plural }))), ...LAYOUTS.map(planNode), faqPage(FAQ, "/floor-plans")],
+        })}
+      />
     </>
   );
 }

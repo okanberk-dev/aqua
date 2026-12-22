@@ -1,106 +1,95 @@
 import Image from "next/image";
-import Link from "next/link";
-import { HOUSES, HOUSE_PROGRESS } from "@/lib/apartments";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { SectionHead } from "@/components/page/SectionHead";
+import { VisitBand } from "@/components/page/VisitBand";
+import { BuildRow } from "@/components/progress/BuildRow";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { IconCheck } from "@/components/ui/Icons";
 import { MILESTONES, REPORTS } from "@/lib/content/project";
 import { cx } from "@/lib/format";
+import { ID, pageGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
-import { SectionHead } from "@/components/page/SectionHead";
-import { CtaBlock } from "@/components/page/CtaBlock";
-import { Progress } from "@/components/home/Progress";
-import { Reveal } from "@/components/ui/Reveal";
 
-const fmt = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
-
-export const metadata = pageMeta({
-  title: "Construction progress: photo reports",
-  description: `How the construction of ${site.name} is going: progress of each house, quarterly photo reports and milestones. Stage 1 keys in Q4 2026.`,
+const META = {
+  title: "Building progress and dates for the keys",
+  description: `How far the six houses of ${site.name} are built: progress of each house, quarterly reports with photos, and dates. Houses 1 and 2 get their keys in Q4 2026.`,
   path: "/progress",
-  image: REPORTS[0].photos[0].src,
-  imageAlt: REPORTS[0].photos[0].alt,
-});
+  card: "progress",
+};
+export const metadata = pageMeta(META);
+
+const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 
 export default function ProgressPage() {
+  const path = crumbs({ label: "Building progress" });
   const latest = REPORTS[0];
   return (
     <>
-      <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { label: "Construction progress" }]}
-        title="Construction progress"
-        updated={latest.date}
-        lead={`Latest report, ${latest.quarter}: ${latest.text}`}
-      />
+      <PageIntro path={path} title="How far we have built" lead={latest.text} updated={latest.date} />
 
-      <Progress heading={false} />
-
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="houses-progress">
-        <SectionHead id="houses-progress" title="By house" text="Share of building work done, updated with each quarterly report." />
-        <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 xl:grid-cols-3">
-          {HOUSES.map((h) => (
-            <li key={h.id} className="border-b border-ash-12 py-5">
-              <Link href={`/houses/${h.id}`} className="group block">
-                <span className="flex items-baseline justify-between">
-                  <span className="t-ui group-hover:opacity-60">House {h.id}</span>
-                  <span className="t-label">keys {h.keys}</span>
-                </span>
-                <span className="mt-4 flex items-center gap-4">
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ash-12">
-                    <span className="block h-full rounded-full bg-teal" style={{ width: `${HOUSE_PROGRESS[h.id]}%` }} />
-                  </span>
-                  <span className="w-12 text-right text-[15px] tracking-[-0.02em]">{HOUSE_PROGRESS[h.id]}%</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="houses" className="wrap pb-16 md:pb-24 xl:pb-32">
+        <SectionHead id="houses" title="House by house" text="Each drawing is filled up to the share of the work that is done. The outline is what is still to come." />
+        <BuildRow />
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="milestones">
-        <SectionHead id="milestones" title="Milestones" />
-        <ol className="relative grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-          {MILESTONES.map((m, i) => (
-            <Reveal as="li" key={m.date} delay={i * 70} className={cx("flex min-h-[180px] flex-col justify-between rounded-sm p-5 xl:p-6", m.done ? "bg-ink text-white" : "bg-surface-2")}>
-              <span className="flex items-center justify-between">
-                <span className="t-ui">{m.date}</span>
-                <span className={cx("text-[11px] uppercase", m.done ? "text-apricot" : "text-ash-40")}>{m.done ? "Done" : "Planned"}</span>
-              </span>
-              <span>
-                <span className="block text-[clamp(20px,1.6vw,30px)] uppercase leading-[1.05] tracking-[-0.04em]">{m.title}</span>
-                <span className={cx("mt-3 block text-[12px] leading-snug xl:text-[13px]", m.done ? "text-white/70" : "text-ash-70")}>{m.text}</span>
-              </span>
-            </Reveal>
-          ))}
-        </ol>
+      <section aria-labelledby="dates" className="bg-mist">
+        <div className="wrap grid gap-x-12 gap-y-10 py-16 md:py-24 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id="dates" className="t-h2">
+              From the first spade to the last key
+            </h2>
+            <p className="t-lead mt-4 max-w-[36ch]">Three steps are done, three are ahead of us.</p>
+          </div>
+          <ol className="lg:col-span-7 lg:col-start-6">
+            {MILESTONES.map((m, i) => (
+              <li key={m.date} className="grid grid-cols-[28px_1fr] gap-x-4 pb-8 last:pb-0 sm:grid-cols-[28px_120px_1fr]">
+                <span className="relative row-span-2 flex justify-center sm:row-span-1" aria-hidden>
+                  {i < MILESTONES.length - 1 && <span className={cx("absolute bottom-[-32px] top-7 w-[1.5px]", m.done ? "bg-lake" : "bg-field")} />}
+                  <span className={cx("relative flex h-7 w-7 items-center justify-center", m.done ? "bg-lake text-white" : "border-[1.5px] border-field bg-white")}>{m.done && <IconCheck size={18} />}</span>
+                </span>
+                <span className="t-fig text-[20px] max-sm:col-start-2">{m.date}</span>
+                <span className="max-sm:col-start-2">
+                  <h3 className="font-semibold">
+                    {m.title}
+                    <span className="font-normal text-lake-soft">{m.done ? ", done" : ", planned"}</span>
+                  </h3>
+                  <p className="mt-0.5 max-w-[52ch]">{m.text}</p>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="reports">
-        <SectionHead id="reports" title="Reports" />
-        <div className="flex flex-col gap-14">
-          {REPORTS.map((r) => (
-            <article key={r.quarter} className="grid-12 gap-y-6 border-t border-ash-12 pt-6">
-              <header className="col-span-4 md:col-span-4">
-                <p className="t-label">
-                  <time dateTime={r.date}>{fmt.format(new Date(`${r.date}T12:00:00Z`))}</time>
+      <section aria-labelledby="reports" className="wrap section">
+        <SectionHead id="reports" title="Quarterly reports" text="Pictures marked as a visualisation show how a place will look, not how it looks today." />
+        <div className="flex flex-col gap-16 md:gap-24">
+          {REPORTS.map((r, i) => (
+            <article key={r.quarter} id={r.quarter.toLowerCase().replace(" ", "-")} className="grid scroll-mt-28 gap-x-12 gap-y-6 border-t border-line pt-8 lg:grid-cols-12">
+              <header className="lg:col-span-4">
+                <p className="text-lake-soft">
+                  {r.quarter}, published in <time dateTime={r.date}>{month.format(new Date(`${r.date}T12:00:00Z`))}</time>
                 </p>
-                <h3 className="t-h3 mt-3">
-                  {r.quarter}: {r.title}
-                </h3>
-                <p className="t-body mt-4 max-w-[46ch]">{r.text}</p>
+                <h3 className="t-h2 mt-2 !text-[clamp(24px,2.2vw,34px)]">{r.title}</h3>
+                <p className="mt-4 max-w-[46ch]">{r.text}</p>
               </header>
-              <ul className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 xl:grid-cols-3">
+              <div className={cx("grid gap-x-6 gap-y-8 lg:col-span-8", r.photos.length > 1 && "sm:grid-cols-2")}>
                 {r.photos.map((p) => (
-                  <li key={p.alt} className="relative aspect-[4/3] overflow-hidden rounded-sm bg-surface">
-                    <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes="(min-width: 1280px) 22vw, 45vw" className="object-cover" style={{ objectPosition: p.pos ?? "50% 50%" }} />
-                  </li>
+                  <figure key={p.alt}>
+                    <Image src={p.src} alt={p.alt} placeholder="blur" sizes={r.photos.length > 1 ? "(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw" : "(min-width: 1024px) 62vw, 100vw"} loading={i ? "lazy" : undefined} className={cx("w-full object-cover", r.photos.length > 1 ? "aspect-[4/3]" : "aspect-[16/9]")} style={{ objectPosition: p.pos ?? "50% 50%" }} />
+                    <figcaption className="t-small mt-3 text-lake-soft">{p.caption}</figcaption>
+                  </figure>
                 ))}
-              </ul>
+              </div>
             </article>
           ))}
         </div>
       </section>
 
-      <CtaBlock title="Get the next report by e-mail" text="Leave your contacts and we will send the quarterly photo report as soon as it is published." kind="register" context="Construction progress" button="Subscribe" />
+      <VisitBand title="Look at the building site yourself" text="We walk you through the finished houses of stage 1, the courtyard and the show flats. It takes about 40 minutes." context="Building progress" />
+
+      <JsonLd data={pageGraph({ ...META, name: META.title, crumbs: path, modified: latest.date, main: ID.residence })} />
     </>
   );
 }

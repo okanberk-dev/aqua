@@ -2,118 +2,139 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { METHODS, getMethod } from "@/lib/content/purchase";
-import { pageMeta } from "@/lib/seo";
-import { howTo } from "@/lib/schema";
-import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
+import genplan from "@/assets/photos/genplan.jpg";
 import { Facts } from "@/components/page/Facts";
 import { FaqList } from "@/components/page/FaqList";
+import { LinkList } from "@/components/page/LinkList";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
 import { SectionHead } from "@/components/page/SectionHead";
-import { LinkGrid } from "@/components/page/LinkGrid";
-import { CtaBlock } from "@/components/page/CtaBlock";
+import { VisitBand } from "@/components/page/VisitBand";
 import { Calculator } from "@/components/purchase/Calculator";
+import { PriceExample } from "@/components/purchase/PriceExample";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Reveal } from "@/components/ui/Reveal";
+import { METHODS, getMethod, type Method } from "@/lib/content/purchase";
+import { faqPage, howTo, pageGraph } from "@/lib/schema";
+import { abs, pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return METHODS.map((m) => ({ method: m.slug }));
 }
 
+const metaOf = (m: Method) => ({ title: m.metaTitle, description: m.description, path: `/purchase/${m.slug}`, card: `purchase-${m.slug}` });
+
 export async function generateMetadata({ params }: PageProps<"/purchase/[method]">): Promise<Metadata> {
   const m = getMethod((await params).method);
-  if (!m) return { title: "Not found" };
-  return pageMeta({
-    title: `${m.name} ${m.accent}: how it works`,
-    description: m.summary.length > 158 ? `${m.summary.slice(0, m.summary.lastIndexOf(" ", 155))}…` : m.summary,
-    path: `/purchase/${m.slug}`,
-    image: m.image,
-    imageAlt: m.name,
-  });
+  return m ? pageMeta(metaOf(m)) : { title: "There is no such way to pay" };
 }
 
 export default async function MethodPage({ params }: PageProps<"/purchase/[method]">) {
   const m = getMethod((await params).method);
   if (!m) notFound();
-  const path = `/purchase/${m.slug}`;
+  const path = crumbs({ href: "/purchase", label: "Buying" }, { label: m.name });
+  const meta = metaOf(m);
+  const mortgage = m.slug === "mortgage";
 
   return (
     <>
-      <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { href: "/purchase", label: "Ways to purchase" }, { label: m.name }]}
-        title={
-          <>
-            {m.name} <span className="text-orange">{m.accent}</span>
-          </>
-        }
-        lead={m.summary}
-      >
-        <div className="col-span-4 md:col-span-12">
-          <Facts items={m.facts} />
-        </div>
-      </PageIntro>
+      <PageIntro path={path} title={m.title} lead={m.summary} updated />
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="how">
-        <SectionHead id="how" title="How it works" />
-        <div className="grid-12 gap-y-6">
-          <ol className="col-span-4 md:col-span-7">
-            {m.steps.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={i * 80} className="grid grid-cols-[48px_1fr] gap-4 border-b border-ash-12 py-6 first:pt-0 xl:grid-cols-[72px_1fr]">
-                <span className="t-h3 text-ash-40">{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <h3 className="t-ui">{s.title}</h3>
-                  <p className="t-body mt-2">{s.text}</p>
-                </span>
-              </Reveal>
-            ))}
-          </ol>
-          <div className="relative col-span-4 min-h-[320px] overflow-hidden rounded-card md:col-span-5">
-            <Image src={m.image} alt="" fill placeholder="blur" sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
-          </div>
+      <section aria-label="Terms in short" className="wrap grid gap-x-12 gap-y-10 pb-16 md:pb-24 lg:grid-cols-12 lg:items-start">
+        {m.slug === "remote-purchase" ? (
+          <Image src={genplan} alt={`${site.name} from above, as you see it on the video tour: six houses around lawns and a sports ground`} sizes="(min-width: 1024px) 90vw, 160vw" preload placeholder="blur" className="aspect-[3/2] w-full object-cover lg:col-span-7" />
+        ) : (
+          <PriceExample slug={m.slug} className="lg:col-span-7 lg:min-h-[460px]" />
+        )}
+        <div className="lg:col-span-5">
+          <Facts items={m.facts} />
+          {mortgage && (
+            <a href="#calculator" className="btn btn-solid mt-8">
+              Work out your payment
+            </a>
+          )}
         </div>
       </section>
 
-      {m.slug === "mortgage" && (
-        <section className="wrap pb-20 md:pb-28" aria-labelledby="calc">
-          <SectionHead id="calc" title="Calculate your payment" />
+      <section aria-labelledby="steps" className="bg-mist">
+        <div className="wrap grid gap-x-12 gap-y-10 py-16 md:py-24 lg:grid-cols-12">
+          <h2 id="steps" className="t-h2 lg:col-span-4">
+            How it works
+          </h2>
+          <ol className="lg:col-span-7 lg:col-start-6">
+            {m.steps.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[52px_1fr] border-t border-field/50 py-6 first:border-0 first:pt-0 md:grid-cols-[84px_1fr]">
+                <span aria-hidden className="t-fig text-[34px] leading-none">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="t-h3">{s.title}</h3>
+                  <p className="mt-1.5 max-w-[56ch]">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {mortgage && (
+        <section aria-labelledby="calc" className="wrap pt-16 md:pt-24 xl:pt-32">
+          <SectionHead id="calc" title="What would it cost you?" text="Change the price, the deposit and the term. The banks reorder themselves, lowest payment first." />
           <Calculator />
         </section>
       )}
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="conditions">
-        <SectionHead id="conditions" title="Conditions" />
-        <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
-          {m.conditions.map((c) => (
-            <li key={c} className="rounded-sm bg-surface-2 p-5 text-[13px] leading-snug xl:p-6 xl:text-[15px]">
-              {c}
-            </li>
-          ))}
-        </ul>
+      <section aria-label="Is it right for you?" className="wrap section grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        {(
+          [
+            ["A good choice if", m.goodFor],
+            ["Less so if", m.notFor],
+            ["Conditions", m.conditions],
+          ] as const
+        ).map(([title, items]) => (
+          <div key={title}>
+            <h2 className="t-h3 border-b-[1.5px] border-lake pb-3">{title}</h2>
+            <ul>
+              {items.map((x) => (
+                <li key={x} className="border-b border-line py-3.5">
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
-      <section className="wrap pb-20 md:pb-28">
-        <SectionHead title="Questions" />
-        <FaqList items={m.faq} schemaPath={path} open={1} />
+      <section aria-labelledby="questions" className="wrap grid gap-x-12 gap-y-10 border-t border-line py-16 md:py-24 lg:grid-cols-12">
+        <h2 id="questions" className="t-h2 lg:col-span-4">
+          Questions about it
+        </h2>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <FaqList items={m.faq} open={1} />
+        </div>
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-label="Other ways to purchase">
+      <section aria-labelledby="other" className="wrap pb-16 md:pb-24">
         <SectionHead
-          title="Other ways"
+          id="other"
+          title="Other ways to buy"
           action={
-            <Link href="/apartments" className="btn btn-line btn-sm">
-              Choose an apartment
+            <Link href="/purchase" className="btn btn-line">
+              Compare them
             </Link>
           }
         />
-        <LinkGrid
-          cols={4}
-          links={METHODS.filter((x) => x.slug !== m.slug).map((x) => ({ href: `/purchase/${x.slug}`, title: x.name, text: x.sub, meta: x.accent }))}
-        />
+        <LinkList links={METHODS.filter((x) => x.slug !== m.slug).map((x) => ({ href: `/purchase/${x.slug}`, title: x.name, text: x.sub }))} />
       </section>
 
-      <CtaBlock title={`${m.name}: get a personal offer`} text={`Our team will calculate the exact terms for the apartment you like in ${site.name}.`} kind="request" context={m.name} button="Get an offer" />
+      <VisitBand
+        title={mortgage ? "Get offers from eight banks at once" : "Work it out for your home"}
+        text={mortgage ? "You send one application. We compare the answers with you and tell you which documents each bank needs." : `Tell us which home you like. We work out the exact sums and dates for you, by phone or at the pavilion.`}
+        kind={mortgage ? "request" : "callback"}
+        button={mortgage ? "Get mortgage offers" : "Request a call"}
+        context={m.name}
+      />
 
-      <JsonLd data={howTo(`How to buy an apartment in ${site.name}: ${m.name.toLowerCase()}`, m.steps, path)} />
+      <JsonLd data={pageGraph({ ...meta, name: m.title, crumbs: path, main: abs(`${meta.path}#steps`), extra: [howTo(`${m.title}: ${site.name}`, m.steps, meta.path), faqPage(m.faq, meta.path)] })} />
     </>
   );
 }

@@ -1,18 +1,16 @@
 import type { ReactNode } from "react";
-import { Reveal } from "@/components/ui/Reveal";
+import { cx } from "@/lib/format";
 
-export function SectionHead({ title, text, id, action }: { title: ReactNode; text?: ReactNode; id?: string; action?: ReactNode }) {
+export function SectionHead({ title, text, id, action, className }: { title: ReactNode; text?: ReactNode; id?: string; action?: ReactNode; className?: string }) {
   return (
-    <div className="grid-12 mb-8 gap-y-4 border-b border-ash-12 pb-6 md:mb-10 md:pb-8">
-      <Reveal as="h2" id={id} className="t-h2 col-span-4 md:col-span-7">
-        {title}
-      </Reveal>
-      {(text || action) && (
-        <div className="col-span-4 flex flex-col items-start gap-4 self-end md:col-span-5 md:col-start-8 xl:col-span-4 xl:col-start-9">
-          {text && <p className="t-body max-w-[46ch]">{text}</p>}
-          {action}
-        </div>
-      )}
+    <div className={cx("mb-8 flex flex-col gap-x-12 gap-y-6 md:mb-12 lg:flex-row lg:items-end lg:justify-between", className)}>
+      <div>
+        <h2 id={id} className="t-h2 max-w-[24ch]">
+          {title}
+        </h2>
+        {text && <p className="t-lead mt-4 max-w-[62ch]">{text}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

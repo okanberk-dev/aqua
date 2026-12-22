@@ -3,80 +3,106 @@ import construction from "@/assets/photos/construction.jpg";
 import genplanHighlight from "@/assets/photos/genplan-highlight.jpg";
 import hero from "@/assets/photos/hero.jpg";
 import streets from "@/assets/photos/streets.jpg";
-import cityView from "@/assets/photos/city-view.jpg";
 import { site } from "@/lib/site";
 
-/* ---------- construction progress ---------- */
+/* ---------- building progress ---------- */
 
 export type Report = {
   quarter: string;
   date: string; // ISO, publication date of the report
   title: string;
   text: string;
-  photos: { src: StaticImageData; alt: string; pos?: string }[];
+  photos: { src: StaticImageData; alt: string; caption: string; pos?: string }[];
 };
 
+/** newest first */
 export const REPORTS: Report[] = [
   {
     quarter: "Q4 2026",
     date: "2026-12-01",
     title: "Stage 1 is almost ready",
-    text: "Houses 1 and 2 are finished outside; the courtyard is landscaped and lifts are being commissioned. Show flats are open in House 1. In Houses 3–4 the frames are complete and the facades are going up.",
+    text: "Houses 1 and 2 are finished outside, the courtyard is planted and the lifts are being tested. Show flats are open in House 1. In Houses 3 and 4 the frames are complete and the facades are going up.",
     photos: [
-      { src: construction, alt: "Landscaped courtyard between Houses 1 and 2" },
-      { src: genplanHighlight, alt: "Aerial view of the neighbourhood with the first stage highlighted" },
-      { src: hero, alt: "Street view of House 1 at dusk", pos: "50% 60%" },
+      { src: construction, alt: "A planted courtyard with lawns, young trees and curved paths between the houses", caption: "The courtyard, planted and lit" },
+      { src: hero, alt: "Four houses at dusk with lights in the windows and people walking past", caption: "How the street looks when all three stages are done (visualisation)", pos: "50% 70%" },
     ],
   },
   {
     quarter: "Q3 2026",
     date: "2026-09-01",
     title: "Facades and the boulevard",
-    text: "Facade work on Houses 1–2 is complete, windows are installed in Houses 3–4 and the pedestrian boulevard is paved. Foundations for Houses 5–6 are poured.",
+    text: "Facade work on Houses 1 and 2 is complete, windows are in on Houses 3 and 4, and the pedestrian boulevard is paved. Foundations for Houses 5 and 6 are poured.",
     photos: [
-      { src: streets, alt: "The pedestrian boulevard with young trees and benches", pos: "50% 60%" },
-      { src: cityView, alt: "View from the upper floors of House 2", pos: "50% 40%" },
+      { src: streets, alt: "A paved pedestrian boulevard with young trees, benches and cyclists", caption: "The boulevard (visualisation)", pos: "50% 60%" },
     ],
   },
   {
     quarter: "Q2 2026",
     date: "2026-06-01",
     title: "Frames topped out",
-    text: "The concrete frames of Houses 1 and 2 reached their full height. Underground parking for stage 2 is complete.",
-    photos: [{ src: genplanHighlight, alt: "Aerial view with stage 1 frames topped out" }],
+    text: "The concrete frames of Houses 1 and 2 reached their full height. The underground car park for stage 2 is complete.",
+    photos: [
+      { src: genplanHighlight, alt: "Aerial view of the neighbourhood with the plots of Houses 4 and 5 marked in yellow", caption: "The plots of Houses 4 and 5, seen from above (visualisation)" },
+    ],
   },
 ];
 
 export const MILESTONES = [
-  { date: "Q1 2025", title: "Groundbreaking", text: "Planning consent and building permit received; site preparation started.", done: true },
-  { date: "Q2 2025", title: "Stage 1 foundations", text: "Foundations and underground parking for Houses 1–2.", done: true },
-  { date: "Q2 2026", title: "Stage 1 topped out", text: "Frames of Houses 1–2 at full height.", done: true },
-  { date: "Q4 2026", title: "Stage 1 keys", text: "Handover of apartments in Houses 1–2.", done: false },
-  { date: "Q2 2027", title: "Stage 2 keys", text: "Houses 3–4 and the kindergarten open.", done: false },
-  { date: "Q4 2027", title: "Stage 3 keys", text: "Houses 5–6, the lake-side square and the eco-trail entrance.", done: false },
+  { date: "Q1 2025", title: "Work starts", text: "Planning consent and the building permit are in place, and the site is prepared.", done: true },
+  { date: "Q2 2025", title: "Stage 1 foundations", text: "Foundations and the underground car park for Houses 1 and 2.", done: true },
+  { date: "Q2 2026", title: "Stage 1 at full height", text: "The frames of Houses 1 and 2 are topped out.", done: true },
+  { date: "Q4 2026", title: "Stage 1 keys", text: "First owners collect their keys in Houses 1 and 2.", done: false },
+  { date: "Q2 2027", title: "Stage 2 keys", text: "Houses 3 and 4 are handed over and the kindergarten opens.", done: false },
+  { date: "Q4 2027", title: "Stage 3 keys", text: "Houses 5 and 6, the lakeside square and the entrance to the eco-trail.", done: false },
 ];
 
 /* ---------- about ---------- */
 
 export const PRINCIPLES = [
-  { title: "Water first", text: "Every plan starts from the lake: view corridors between the houses, paths that lead to the shore and rainwater gardens in the courtyards." },
-  { title: "Streets for people", text: "Cars stay underground. Above ground there are boulevards, playgrounds and benches – and no fences between neighbours." },
-  { title: "Quiet quality", text: "Brick and stone facades, thick walls between apartments, triple glazing. Things you notice in ten years, not just on the first day." },
-  { title: "Everyday within 10 minutes", text: "Kindergarten, groceries, a café and a clinic within a short walk, so weekends are for the lake, not for errands." },
+  { title: "The lake comes first", text: "Every plan starts from the water: gaps between the houses so you can see it, paths that lead to the shore, and planted hollows that soak up rain." },
+  { title: "Streets are for people", text: "Cars go underground. What is left above is a boulevard, playgrounds and benches, with no fences between neighbours." },
+  { title: "Quality you notice late", text: "Thick walls between homes, triple glazing, brick and stone that age well. You notice them in the tenth year, not on the first day." },
+  { title: "Errands within ten minutes", text: "A kindergarten, a grocery shop, a café and a clinic are a short walk away, so weekends stay free for the lake." },
 ];
 
 export const TIMELINE = [
-  { year: "2009", text: `${site.developer.name} is founded as a small family company restoring houses in the old town.` },
-  { year: "2014", text: "First new-build project: 3 houses, 240 homes." },
-  { year: "2019", text: "First neighbourhood with car-free courtyards." },
-  { year: "2025", text: `Construction of ${site.name} starts by Blue Lake.` },
-  { year: "2027", text: "Planned completion of all three stages." },
+  { year: "2009", text: `${site.developer.name} starts as a small family company restoring houses in the old town.` },
+  { year: "2014", text: "The first new-build project: three houses with 240 homes." },
+  { year: "2019", text: "The first neighbourhood with car-free courtyards. Every project since has had them." },
+  { year: "2025", text: `Work starts on ${site.name} by Blue Lake.` },
+  { year: "2027", text: "All six houses are due to be finished." },
 ];
 
 /* ---------- documents ---------- */
 
 export const DOCUMENTS = [
-  { group: "Permits", items: ["Planning consent", "Building permit – Stage 1", "Building permit – Stage 2", "Building permit – Stage 3"] },
-  { group: "Project", items: ["Project declaration", "Energy performance certificate (design stage)", "Land title"] },
-  { group: "Buying", items: ["Sample purchase agreement", "Escrow account terms", "Finishing specification", "Warranty terms"] },
+  {
+    group: "Permits",
+    text: "Proof that the houses may be built where and how the plans show.",
+    items: [
+      { name: "Planning consent", text: "What may be built on the site, how tall and for what use." },
+      { name: "Building permit, stage 1", text: "Houses 1 and 2." },
+      { name: "Building permit, stage 2", text: "Houses 3 and 4 and the kindergarten." },
+      { name: "Building permit, stage 3", text: "Houses 5 and 6 and the lakeside square." },
+    ],
+  },
+  {
+    group: "The project",
+    text: "Who builds, on whose land and to what standard.",
+    items: [
+      { name: "Project declaration", text: "The developer, the schedule, the number of homes and the materials." },
+      { name: "Land title", text: "Ownership of the plot." },
+      { name: "Energy performance certificate", text: "Design stage; the final one is issued when a house is finished." },
+    ],
+  },
+  {
+    group: "Buying",
+    text: "What you sign and what you get.",
+    items: [
+      { name: "Sample purchase agreement", text: "Read it before you reserve; ask us about any clause." },
+      { name: "Escrow account terms", text: "How the bank holds your money until the house is handed over." },
+      { name: "Finish specification", text: "Materials for the designer, ready-to-move-in and shell finishes." },
+      { name: "Warranty terms", text: "5 years on the building, 3 years on heating, plumbing and electrics." },
+    ],
+  },
 ];

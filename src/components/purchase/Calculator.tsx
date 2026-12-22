@@ -1,210 +1,166 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { APARTMENTS } from "@/lib/apartments";
-import { cx, money, monthlyPayment, num } from "@/lib/format";
-import { IconQuestion } from "@/components/ui/Icons";
 import { useLead } from "@/components/forms/LeadProvider";
-
-const PROGRAMS = [
-  { key: "family", label: "For families with children" },
-  { key: "standard", label: "Standard" },
-  { key: "it", label: "For IT specialists" },
-  { key: "newbuild", label: "New building" },
-] as const;
-type Program = (typeof PROGRAMS)[number]["key"];
-
-/** Fictional partner banks – replace with real offers. */
-const BANKS: { name: string; color: string; mark: string; rate: Record<Program, number>; years: number; down: number }[] = [
-  { name: "Northbank", color: "#1f5a3a", mark: "N", rate: { family: 3, standard: 8.9, it: 5, newbuild: 6.4 }, years: 30, down: 15 },
-  { name: "United Savings", color: "#c8323c", mark: "U", rate: { family: 3.1, standard: 8.5, it: 5.2, newbuild: 6.2 }, years: 30, down: 15 },
-  { name: "Green Trust", color: "#2fa35f", mark: "G", rate: { family: 3.2, standard: 8.7, it: 4.9, newbuild: 6.6 }, years: 30, down: 20 },
-  { name: "City Capital", color: "#3b5bd9", mark: "C", rate: { family: 3.4, standard: 9.1, it: 5.4, newbuild: 6.9 }, years: 25, down: 15 },
-  { name: "Harbor Bank", color: "#0e7c86", mark: "H", rate: { family: 3.5, standard: 9.4, it: 5.6, newbuild: 7.1 }, years: 30, down: 20 },
-  { name: "Meridian", color: "#e08a1e", mark: "M", rate: { family: 3.6, standard: 8.8, it: 5.8, newbuild: 7.3 }, years: 20, down: 10 },
-  { name: "First Mutual", color: "#5b3fa8", mark: "F", rate: { family: 3.8, standard: 9.6, it: 6, newbuild: 7.5 }, years: 30, down: 15 },
-  { name: "Lakeside Bank", color: "#3c8fd1", mark: "L", rate: { family: 3.9, standard: 9.9, it: 6.2, newbuild: 7.8 }, years: 25, down: 10 },
-];
+import { APARTMENTS } from "@/lib/apartments";
+import { BANKS, PROGRAMMES, type Programme } from "@/lib/content/purchase";
+import { cx, money, monthlyPayment, num, plural } from "@/lib/format";
 
 const median = APARTMENTS.map((a) => a.price).sort((a, b) => a - b)[Math.floor(APARTMENTS.length / 2)];
+const START = Math.round(median / 1000) * 1000;
+const PRICE = { min: 50_000, max: 500_000 };
 const digits = (s: string) => Number(s.replace(/\D/g, "")) || 0;
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-export function Calculator() {
+/** Monthly payment at each partner bank. `price` fills in the price of a home. */
+export function Calculator({ price = START }: { price?: number }) {
   const id = useId();
   const open = useLead();
-  const [program, setProgram] = useState<Program>("family");
-  const [cost, setCost] = useState(Math.round(median / 1000) * 1000);
-  const [down, setDown] = useState(Math.round((median * 0.3) / 1000) * 1000);
+  const [programme, setProgramme] = useState<Programme>("family");
+  const [cost, setCost] = useState(price);
+  const [down, setDown] = useState(Math.round((price * 0.3) / 100) * 100);
   const [years, setYears] = useState(20);
-  const [all, setAll] = useState(false);
 
-  const downPct = cost ? Math.round((down / cost) * 100) : 0;
+  const share = cost ? (down / cost) * 100 : 0;
   const loan = Math.max(0, cost - down);
-
   const offers = useMemo(
     () =>
       BANKS.map((b) => {
         const term = Math.min(years, b.years);
-        const ok = downPct >= b.down;
-        return { ...b, r: b.rate[program], term, ok, pay: ok ? monthlyPayment(loan, b.rate[program], term) : 0 };
+        const ok = share >= b.down;
+        return { ...b, term, ok, interest: b.rate[programme], pay: ok ? monthlyPayment(loan, b.rate[programme], term) : 0 };
       }).sort((x, y) => Number(y.ok) - Number(x.ok) || x.pay - y.pay),
-    [program, years, loan, downPct],
+    [programme, years, loan, share],
   );
-  const visible = all ? offers : offers.slice(0, 4);
+  const best = offers[0];
+
+  const changeCost = (v: number) => {
+    const next = clamp(v, 0, 9_999_999);
+    // keep the share of the deposit, so the slider under it does not jump
+    setDown(Math.round((next * share) / 100));
+    setCost(next);
+  };
 
   return (
-    <div id="calculator" className="grid-12 scroll-mt-28 gap-y-12">
-      {/* parameters */}
-      <div className="col-span-4 md:col-span-6 xl:col-span-4">
-        <p className="border-b border-ash-12 pb-4 text-[12px] xl:text-[13px]">Lending parameters</p>
-
-        <div className="mt-8 flex flex-col gap-8">
-          <Field label="Type of mortgage" htmlFor={`${id}-p`}>
-            <select id={`${id}-p`} className="select-bare" value={program} onChange={(e) => setProgram(e.target.value as Program)}>
-              {PROGRAMS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Cost of the apartment" htmlFor={`${id}-c`}>
-              <label className="u-field">
-                <span className="-mr-[0.6ch]">£</span>
-                <input
-                  id={`${id}-c`}
-                  inputMode="numeric"
-                  value={num(cost)}
-                  size={num(cost).length}
-                  onChange={(e) => {
-                    const v = Math.min(9_999_999, digits(e.target.value));
-                    setCost(v);
-                    setDown((d) => Math.min(d, v));
-                  }}
-                />
+    <div id="calculator" className="grid scroll-mt-28 gap-x-12 gap-y-12 lg:grid-cols-12">
+      <div className="flex flex-col gap-7 lg:col-span-5">
+        <div>
+          <label htmlFor={`${id}-programme`} className="label">
+            Programme
+          </label>
+          <select id={`${id}-programme`} className="field" value={programme} onChange={(e) => setProgramme(e.target.value as Programme)}>
+            {PROGRAMMES.map((p) => (
+              <option key={p.key} value={p.key}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`${id}-price`} className="label">
+            Price of the home, £
+          </label>
+          <input id={`${id}-price`} className="field" inputMode="numeric" autoComplete="off" value={num(cost)} onChange={(e) => changeCost(digits(e.target.value))} />
+          <Slider min={PRICE.min} max={PRICE.max} step={1000} value={cost} onChange={changeCost} label="Price of the home" text={money(cost)} />
+        </div>
+        <div>
+          <div className="grid grid-cols-[1fr_96px] gap-2">
+            <div>
+              <label htmlFor={`${id}-deposit`} className="label">
+                Deposit, £
               </label>
-              <Slider min={50_000} max={800_000} step={1_000} value={cost} onChange={(v) => { setCost(v); setDown((d) => Math.min(d, v)); }} label="Cost of the apartment" />
-            </Field>
-            <Field label="First installment" htmlFor={`${id}-d`}>
-              <div className="flex items-baseline gap-2">
-                <label className="u-field">
-                  <span className="-mr-[0.6ch]">£</span>
-                  <input
-                    id={`${id}-d`}
-                    inputMode="numeric"
-                    value={num(down)}
-                    size={num(down).length}
-                    onChange={(e) => setDown(Math.min(cost, digits(e.target.value)))}
-                  />
-                </label>
-                <span className="text-ash-25">/</span>
-                <label className="u-field !border-ash-40 text-ash-40">
-                  <input
-                    inputMode="numeric"
-                    aria-label="First installment, percent"
-                    value={String(downPct)}
-                    size={String(downPct).length}
-                    onChange={(e) => setDown(Math.round((cost * Math.min(100, digits(e.target.value))) / 100))}
-                  />
-                  <span className="-ml-[0.6ch]">%</span>
-                </label>
-              </div>
-              <Slider min={0} max={90} step={1} value={downPct} onChange={(v) => setDown(Math.round((cost * v) / 100))} label="First installment, percent" />
-            </Field>
+              <input id={`${id}-deposit`} className="field" inputMode="numeric" autoComplete="off" value={num(down)} onChange={(e) => setDown(clamp(digits(e.target.value), 0, cost))} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-share`} className="label">
+                or, %
+              </label>
+              <input id={`${id}-share`} className="field" inputMode="numeric" autoComplete="off" value={String(Math.round(share))} onChange={(e) => setDown(Math.round((cost * clamp(digits(e.target.value), 0, 100)) / 100))} />
+            </div>
           </div>
-
-          <Field label="Duration, years" htmlFor={`${id}-y`}>
-            <label className="u-field">
-              <input id={`${id}-y`} inputMode="numeric" value={String(years)} size={2} onChange={(e) => setYears(Math.max(1, Math.min(30, digits(e.target.value))))} />
-            </label>
-            <Slider min={1} max={30} step={1} value={years} onChange={setYears} label="Duration, years" />
-          </Field>
+          <Slider min={0} max={90} step={1} value={share} onChange={(v) => setDown(Math.round((cost * v) / 100))} label="Deposit" text={`${Math.round(share)}%`} />
         </div>
-
-        <div className="mt-10 flex items-baseline justify-between border-t border-ash-12 pt-6">
-          <span className="t-label">Loan amount</span>
-          <span className="t-price !text-[clamp(24px,1.8vw,34px)]">{money(loan)}</span>
+        <div>
+          <label htmlFor={`${id}-years`} className="label">
+            Years to repay
+          </label>
+          <input id={`${id}-years`} className="field" inputMode="numeric" autoComplete="off" value={String(years)} onChange={(e) => setYears(clamp(digits(e.target.value), 1, 30))} />
+          <Slider min={1} max={30} step={1} value={years} onChange={setYears} label="Years to repay" text={plural(years, "year")} />
         </div>
-        <button type="button" onClick={() => open("request", `Mortgage: ${money(loan)} for ${years} years`)} className="btn btn-solid btn-lg mt-6 w-full !h-14">
-          Leave a request
-        </button>
-        <p className="mt-4 text-[10px] leading-snug text-ash-40 xl:text-[11px]">
-          The calculation provided is preliminary. The final calculation of the loan amount and the monthly payment
-          amount are made by the bank after providing a full set of documents and assessing the client’s solvency. It is
-          not a public offer.
-        </p>
       </div>
 
-      {/* offers */}
-      <div className="col-span-4 md:col-span-12 xl:col-span-8 xl:col-start-5 xl:pl-[6%]">
-        <p className="border-b border-ash-12 pb-4 text-[12px] xl:text-[13px]">Bank offers</p>
-        <ul>
-          {visible.map((b) => (
-            <li key={b.name} className={cx("grid grid-cols-2 items-center gap-x-4 gap-y-5 border-b border-ash-12 py-6 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto] md:border-0 md:py-5", !b.ok && "opacity-50")}>
-              <div className="col-span-2 flex items-center gap-3 md:col-span-1">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] text-white xl:h-12 xl:w-12" style={{ background: b.color }} aria-hidden>
-                  {b.mark}
-                </span>
-                <span className="t-ui">{b.name}</span>
-              </div>
-              <Cell k="% bid" v={`from ${b.r.toFixed(1)}%`} />
-              <Cell k="Loan term" v={`up to ${b.years} years`} />
-              <Cell k="Initial payment" v={`from ${b.down}%`} />
-              <Cell k="Payment per month" v={b.ok ? money(b.pay) : "—"} strong />
-              <span className="hidden text-ash-25 md:block" title={b.ok ? `Term used in the calculation: ${b.term} years` : `This bank needs a down payment from ${b.down}%`}>
-                <IconQuestion size={16} />
-              </span>
-            </li>
-          ))}
-        </ul>
-        {offers.length > 4 && (
-          <button type="button" onClick={() => setAll((x) => !x)} className="t-ui mt-4 flex w-full items-center gap-2 border-b border-ash-12 pb-4 hover:opacity-60">
-            {all ? "Show less" : `Show ${offers.length - 4} more offers`}
-            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden className={all ? "rotate-180" : ""}>
-              <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
+      <div className="lg:col-span-7 xl:col-span-6 xl:col-start-7">
+        <div aria-live="polite">
+          {best.ok ? (
+            <>
+              <p className="t-h1">{money(best.pay)} a month</p>
+              <p className="t-lead mt-3 max-w-[52ch]">
+                with {best.name} at {best.interest}% a year for {plural(best.term, "year")}. You borrow {money(loan)} and pay back {money(best.pay * best.term * 12)} in total.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="t-h2 max-w-[20ch]">The deposit is too small for a mortgage</p>
+              <p className="t-lead mt-3 max-w-[52ch]">Partner banks ask for at least 15% of the price, which is {money(cost * 0.15)} for this home. The home you own now can count towards it with the trade-in.</p>
+            </>
+          )}
+        </div>
+        <table className="table mt-8">
+          <caption className="sr-only">Offers of the partner banks, lowest payment first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bank</th>
+              <th scope="col" className="n">
+                Rate
+              </th>
+              <th scope="col" className="n max-sm:hidden">
+                Longest term
+              </th>
+              <th scope="col" className="n max-sm:hidden">
+                Smallest deposit
+              </th>
+              <th scope="col" className="n">
+                A month
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {offers.map((b) => (
+              <tr key={b.name} className={cx(!b.ok && "text-lake-soft")}>
+                <th scope="row">{b.name}</th>
+                <td className="n">{b.interest.toFixed(1)}%</td>
+                <td className="n max-sm:hidden">{b.years} years</td>
+                <td className="n max-sm:hidden">{b.down}%</td>
+                <td className="n">{b.ok ? money(b.pay) : <span className="font-sans text-[16px] font-normal">needs {b.down}% deposit</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-8 flex flex-col items-start gap-5">
+          <button type="button" className="btn btn-solid" onClick={() => open("request", `${money(loan)} for ${plural(years, "year")}, home at ${money(cost)}`)}>
+            Get mortgage offers
           </button>
-        )}
+          <p className="t-small max-w-[60ch] text-lake-soft">This is an estimate, not an offer. The bank sets the final rate and payment after it has checked your documents.</p>
+        </div>
       </div>
     </div>
   );
 }
 
-function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <label htmlFor={htmlFor} className="t-label">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-function Cell({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
-  return (
-    <div>
-      <p className="text-[11px] text-ash-40 xl:text-[12px]">{k}</p>
-      <p className={cx("mt-3 text-[12px] uppercase xl:text-[13px]", strong && "text-ink")}>{v}</p>
-    </div>
-  );
-}
-
-function Slider({ min, max, step, value, onChange, label }: { min: number; max: number; step: number; value: number; onChange: (v: number) => void; label: string }) {
-  const pct = ((Math.min(max, Math.max(min, value)) - min) / (max - min)) * 100;
+function Slider({ min, max, step, value, onChange, label, text }: { min: number; max: number; step: number; value: number; onChange: (v: number) => void; label: string; text: string }) {
+  const v = clamp(value, min, max);
   return (
     <input
       type="range"
+      className="range"
       min={min}
       max={max}
       step={step}
-      value={Math.min(max, Math.max(min, value))}
-      aria-label={label}
+      value={v}
+      aria-label={`${label}, slider`}
+      aria-valuetext={text}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="h-[2px] w-full max-w-[220px] cursor-pointer appearance-none rounded-full accent-ink [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink"
-      style={{ background: `linear-gradient(90deg, var(--color-ink) ${pct}%, var(--color-ash-12) ${pct}%)` }}
+      style={{ ["--fill" as string]: `${((v - min) / (max - min)) * 100}%` }}
     />
   );
 }

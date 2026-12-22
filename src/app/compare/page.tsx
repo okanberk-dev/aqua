@@ -1,20 +1,21 @@
+import { CompareTable } from "@/components/homes/CompareTable";
+import { EmptyHomes } from "@/components/homes/EmptyHomes";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
 import { pageMeta } from "@/lib/seo";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { CompareTable } from "@/components/apartments/CompareTable";
 
 export const metadata = pageMeta({
-  title: "Compare apartments",
-  description: "Compare up to four apartments side by side: price, area, floor, finishing and advantages.",
+  title: "Compare homes side by side",
+  description: "Up to four homes side by side: floor plan, price, price per m², area, floor, finish and keys. The list is kept in this browser only.",
   path: "/compare",
+  card: "saved",
   noindex: true,
 });
 
 export default function ComparePage() {
   return (
-    <div className="wrap pb-24 pt-4 xl:pb-32">
-      <Breadcrumbs items={[{ href: "/", label: "Main" }, { href: "/apartments", label: "Apartments" }, { label: "Compare" }]} />
-      <h1 className="t-h1 mb-8 mt-6 md:mb-12 xl:mt-8">Compare apartments</h1>
-      <CompareTable />
-    </div>
+    <>
+      <PageIntro path={crumbs({ href: "/apartments", label: "Homes" }, { label: "Compare" })} title="Side by side" lead="Up to four homes, with their plans at one scale. We mark the lowest price, the largest area and the highest floor." />
+      <CompareTable empty={<EmptyHomes title="No homes to compare yet">Press “Compare this home” on up to four homes in the list, then come back here. You can also start with a lit window.</EmptyHomes>} />
+    </>
   );
 }

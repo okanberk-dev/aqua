@@ -1,31 +1,37 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/url";
+import { abs } from "@/lib/seo";
 
-/** AI assistants and answer engines are welcome: they can read and quote every public page. */
+/**
+ * AI assistants and answer engines are welcome to read and quote every page. They are named so
+ * that access can be changed for one of them; search and training crawlers have separate names.
+ */
 const AI_BOTS = [
-  "GPTBot",
+  // answers and search
   "OAI-SearchBot",
   "ChatGPT-User",
-  "ClaudeBot",
   "Claude-SearchBot",
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
+  "DuckAssistBot",
+  "MistralAI-User",
+  // training and grounding
+  "GPTBot",
+  "ClaudeBot",
   "Google-Extended",
   "Applebot-Extended",
-  "Bingbot",
-  "DuckAssistBot",
   "Meta-ExternalAgent",
+  "Amazonbot",
+  "CCBot",
 ];
-const PRIVATE = ["/favorites", "/compare"];
 
+/** Nothing is blocked: the saved and compare pages carry `noindex`, which crawlers only see if they may read them. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: PRIVATE },
-      { userAgent: AI_BOTS, allow: "/", disallow: PRIVATE },
+      { userAgent: "*", allow: "/" },
+      { userAgent: AI_BOTS, allow: "/" },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
+    sitemap: abs("/sitemap.xml"),
   };
 }

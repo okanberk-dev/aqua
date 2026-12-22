@@ -1,55 +1,53 @@
-import Link from "next/link";
-import { ALL_FAQ, FAQ_GROUPS } from "@/lib/content/faq";
-import { pageMeta } from "@/lib/seo";
-import { faqPage } from "@/lib/schema";
-import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
 import { FaqList } from "@/components/page/FaqList";
-import { QuestionsBlock } from "@/components/forms/QuestionsBlock";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { VisitBand } from "@/components/page/VisitBand";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ALL_FAQ, FAQ_GROUPS } from "@/lib/content/faq";
+import { faqNodes, pageGraph } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: "Questions & answers",
-  description: `Answers about ${site.name}: prices, completion dates, mortgage, installment plan, parking, schools and pets.`,
+const META = {
+  title: "Questions about buying and living here",
+  description: `Short answers about ${site.name} in ${site.location.city}: prices, sizes, keys, mortgages, instalments, escrow, parking and schools. The ${ALL_FAQ.length} questions buyers ask most.`,
   path: "/faq",
-});
+  card: "faq",
+};
+export const metadata = pageMeta(META);
 
 export default function FaqPage() {
+  const path = crumbs({ label: "Questions and answers" });
   return (
     <>
-      <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { label: "Questions & answers" }]}
-        title="Questions & answers"
-        lead={`Short answers to the questions buyers ask us most often about ${site.name} – from prices and keys to schools, parking and pets. Can't find yours? Ask the sales team at the bottom of the page.`}
-      />
+      <PageIntro path={path} title="Questions and answers" lead={`The ${ALL_FAQ.length} questions buyers ask us most about ${site.name}, each answered in a sentence or two. If yours is missing, ask us at the bottom of the page.`} updated />
 
-      <div className="wrap grid-12 gap-y-10 pb-20 md:pb-28">
-        <nav aria-label="Topics" className="col-span-4 md:col-span-3">
-          <ul className="flex flex-wrap gap-1 md:sticky md:top-28 md:flex-col md:items-start md:gap-0">
+      <div className="wrap grid gap-x-12 gap-y-10 pb-16 md:pb-24 lg:grid-cols-12">
+        <nav aria-label="Topics" className="lg:col-span-4">
+          <ul className="flex flex-wrap gap-2 lg:sticky lg:top-28 lg:flex-col lg:items-start lg:gap-0">
             {FAQ_GROUPS.map((g) => (
               <li key={g.id}>
-                <Link href={`#${g.id}`} className="chip md:!rounded-none md:!bg-transparent md:!px-0 md:py-2 md:hover:opacity-60">
+                <a href={`#${g.id}`} className="link t-h3 flex min-h-11 items-center pr-4">
                   {g.title}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="col-span-4 flex flex-col gap-14 md:col-span-9">
-          {FAQ_GROUPS.map((g) => (
-            <section key={g.id} id={g.id} className="scroll-mt-28" aria-labelledby={`${g.id}-title`}>
-              <h2 id={`${g.id}-title`} className="t-h2 mb-6">
+        <div className="flex flex-col gap-14 lg:col-span-8 md:gap-20">
+          {FAQ_GROUPS.map((g, i) => (
+            <section key={g.id} aria-labelledby={g.id}>
+              <h2 id={g.id} className="t-h2 mb-6 scroll-mt-28">
                 {g.title}
               </h2>
-              <FaqList items={g.items} />
+              <FaqList items={g.items} open={i ? 0 : 1} />
             </section>
           ))}
         </div>
       </div>
 
-      <QuestionsBlock context="FAQ" />
+      <VisitBand title="Is yours not here?" text="Write it down and we answer within one working day, or call us between 10:00 and 20:00." kind="question" button="Ask a question" context="Questions and answers" />
 
-      <JsonLd data={faqPage(ALL_FAQ, "/faq")} />
+      <JsonLd data={pageGraph({ ...META, type: "FAQPage", name: META.title, crumbs: path, props: { mainEntity: faqNodes(ALL_FAQ) } })} />
     </>
   );
 }

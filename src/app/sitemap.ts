@@ -1,37 +1,47 @@
 import type { MetadataRoute } from "next";
-import { APARTMENTS, HOUSES, ROOM_TYPES } from "@/lib/apartments";
-import { METHODS } from "@/lib/content/purchase";
+import balcony from "@/assets/photos/balcony.jpg";
+import construction from "@/assets/photos/construction.jpg";
+import genplan from "@/assets/photos/genplan.jpg";
+import hero from "@/assets/photos/hero.jpg";
+import streets from "@/assets/photos/streets.jpg";
+import { APARTMENTS, HOUSES, LAYOUTS, ROOM_TYPES, layoutsOf } from "@/lib/apartments";
 import { POSTS } from "@/lib/content/journal";
+import { REPORTS } from "@/lib/content/project";
+import { METHODS } from "@/lib/content/purchase";
+import { abs, socialPath } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { siteUrl } from "@/lib/url";
 
-type Entry = MetadataRoute.Sitemap[number];
-const e = (path: string, priority: number, changeFrequency: Entry["changeFrequency"], lastModified: string = site.updatedAt): Entry => ({
-  url: `${siteUrl}${path}`,
+/**
+ * Every indexable page with the date of its last change and its pictures. `priority` and
+ * `changefreq` are left out because search engines ignore them.
+ */
+const page = (path: string, images: string[] = [], lastModified: string = site.updatedAt): MetadataRoute.Sitemap[number] => ({
+  url: abs(path),
   lastModified,
-  changeFrequency,
-  priority,
+  ...(images.length ? { images: images.map(abs) } : {}),
 });
+const plan = (key: string) => `/plans/${key}.svg`;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    e("/", 1, "weekly"),
-    e("/apartments", 0.9, "daily"),
-    e("/floor-plans", 0.8, "weekly"),
-    ...ROOM_TYPES.map((t) => e(`/floor-plans/${t.slug}`, 0.8, "weekly")),
-    e("/genplan", 0.7, "monthly"),
-    ...HOUSES.map((h) => e(`/houses/${h.id}`, 0.7, "weekly")),
-    e("/location", 0.7, "monthly"),
-    e("/purchase", 0.8, "monthly"),
-    ...METHODS.map((m) => e(`/purchase/${m.slug}`, 0.7, "monthly")),
-    e("/progress", 0.6, "monthly"),
-    e("/about", 0.6, "yearly"),
-    e("/faq", 0.7, "monthly"),
-    e("/contacts", 0.6, "yearly"),
-    e("/documents", 0.4, "monthly"),
-    e("/journal", 0.6, "weekly"),
-    ...POSTS.map((p) => e(`/journal/${p.slug}`, 0.5, "yearly", p.date)),
-    e("/privacy", 0.2, "yearly"),
-    ...APARTMENTS.map((a) => e(`/apartments/${a.id}`, 0.6, "weekly")),
+    page("/", [hero.src, genplan.src, balcony.src]),
+    page("/apartments", LAYOUTS.map((l) => plan(l.key))),
+    page("/prices"),
+    page("/floor-plans", LAYOUTS.map((l) => plan(l.key))),
+    ...ROOM_TYPES.map((t) => page(`/floor-plans/${t.slug}`, layoutsOf(t.rooms).map((l) => plan(l.key)))),
+    page("/genplan", [genplan.src]),
+    ...HOUSES.map((h) => page(`/houses/${h.id}`, [socialPath(`house-${h.id}`)])),
+    page("/location", [streets.src, socialPath("location")]),
+    page("/purchase"),
+    ...METHODS.map((m) => page(`/purchase/${m.slug}`, [socialPath(`purchase-${m.slug}`)])),
+    page("/progress", REPORTS.flatMap((r) => r.photos.map((p) => p.src.src)), REPORTS[0].date),
+    page("/about", [construction.src]),
+    page("/faq"),
+    page("/contacts"),
+    page("/documents"),
+    page("/journal"),
+    ...POSTS.map((p) => page(`/journal/${p.slug}`, [socialPath(`journal-${p.slug}`)], p.updated ?? p.date)),
+    page("/privacy"),
+    ...APARTMENTS.map((a) => page(`/apartments/${a.id}`, [plan(a.layout.key)])),
   ];
 }

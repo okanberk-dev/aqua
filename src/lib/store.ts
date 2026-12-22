@@ -3,6 +3,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 const EMPTY: number[] = [];
+/** what the server sends: the list lives in the browser and has not been read yet */
+const UNREAD: number[] = [];
 
 /** A tiny localStorage-backed list of apartment ids, shared across tabs. */
 export function createIdStore(key: string, max = Infinity) {
@@ -39,7 +41,7 @@ export function createIdStore(key: string, max = Infinity) {
   };
 
   return function useIds() {
-    const ids = useSyncExternalStore(subscribe, read, () => EMPTY);
+    const ids = useSyncExternalStore(subscribe, read, () => UNREAD);
     const toggle = useCallback((id: number) => {
       const cur = read();
       if (cur.includes(id)) return write(cur.filter((x) => x !== id));
@@ -47,6 +49,6 @@ export function createIdStore(key: string, max = Infinity) {
     }, []);
     const remove = useCallback((id: number) => write(read().filter((x) => x !== id)), []);
     const clear = useCallback(() => write([]), []);
-    return { ids, toggle, remove, clear, has: (id: number) => ids.includes(id), max };
+    return { ids, ready: ids !== UNREAD, toggle, remove, clear, has: (id: number) => ids.includes(id), max };
   };
 }

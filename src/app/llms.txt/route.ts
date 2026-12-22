@@ -1,5 +1,6 @@
+import { plain } from "@/lib/format";
 import { llmsIndex } from "@/lib/llms";
 
 export function GET() {
-  return new Response(llmsIndex(), { headers: { "content-type": "text/markdown; charset=utf-8" } });
+  return new Response(plain(llmsIndex()), { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

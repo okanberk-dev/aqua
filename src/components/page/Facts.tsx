@@ -1,13 +1,14 @@
-import { cx } from "@/lib/format";
+import type { ReactNode } from "react";
+import { cap, cx } from "@/lib/format";
 
-/** Key facts as a definition list – short, quotable statements. */
-export function Facts({ items, className, dark }: { items: [string, string][]; className?: string; dark?: boolean }) {
+/** Facts as name and value, one pair a line. */
+export function Facts({ items, className, dark }: { items: [string, ReactNode][]; className?: string; dark?: boolean }) {
   return (
-    <dl className={cx("grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-5", className)}>
+    <dl className={cx("border-t", dark ? "border-white/30" : "border-line", className)}>
       {items.map(([k, v]) => (
-        <div key={k} className={cx("border-t pt-3", dark ? "border-white/20" : "border-ash-12")}>
-          <dt className={cx("text-[11px] uppercase xl:text-[12px]", dark ? "text-white/50" : "text-ash-40")}>{k}</dt>
-          <dd className="mt-2 text-[15px] leading-tight tracking-[-0.02em] xl:text-[18px]">{v}</dd>
+        <div key={k} className={cx("flex items-baseline justify-between gap-6 border-b py-3", dark ? "border-white/30" : "border-line")}>
+          <dt className={cx("max-w-[52%] shrink-0", dark ? "text-foam" : "text-lake-soft")}>{k}</dt>
+          <dd className="t-fig text-right text-[18px]">{typeof v === "string" ? cap(v) : v}</dd>
         </div>
       ))}
     </dl>

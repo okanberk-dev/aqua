@@ -1,146 +1,178 @@
-import type { StaticImageData } from "next/image";
-import balcony from "@/assets/photos/balcony.jpg";
-import construction from "@/assets/photos/construction.jpg";
-import horizon from "@/assets/photos/horizon.jpg";
-import { ROOM_TYPES, statsOf, byRooms } from "@/lib/apartments";
-import { area, money } from "@/lib/format";
+import { ROOM_TYPES, byRooms, statsOf } from "@/lib/apartments";
+import { cap, money, plural } from "@/lib/format";
 import { site } from "@/lib/site";
+import type { QA } from "./purchase";
 
 export type Block =
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
   | { type: "list"; items: string[] }
+  | { type: "steps"; items: string[] }
+  | { type: "table"; head: string[]; rows: string[][] }
   | { type: "tip"; text: string };
 
 export type Post = {
   slug: string;
   title: string;
+  /** <title>, up to 43 characters: the site name is added */
+  metaTitle: string;
   description: string;
   date: string; // ISO
-  readMin: number;
+  updated?: string; // ISO
   tag: string;
-  image: StaticImageData;
-  imageAlt: string;
+  /** the answer in short: shown first, quoted by search engines and assistants */
   lead: string;
   body: Block[];
+  faq?: QA[];
   related: { href: string; label: string }[];
 };
 
-const typeLines = ROOM_TYPES.map((t) => {
+const typeRows = ROOM_TYPES.map((t) => {
   const s = statsOf(byRooms(t.rooms));
-  return `${t.plural}: ${area(Math.floor(s.minArea))}–${area(Math.ceil(s.maxArea))}, from ${money(s.minPrice)} – best for ${t.suits}.`;
+  return [t.plural, `${Math.floor(s.minArea)}–${Math.ceil(s.maxArea)}\u00a0m²`, money(s.minPrice), cap(t.suits)];
 });
 
 export const POSTS: Post[] = [
   {
     slug: "how-to-choose-a-layout",
-    title: "How to choose the right layout for your household",
-    description: "Studio, 1, 2 or 3 bedrooms? A practical guide to choosing an apartment layout by lifestyle, budget and plans for the next ten years.",
+    title: "How to choose a layout that still fits in ten years",
+    metaTitle: "How to choose a flat layout",
+    description: "Studio or one, two or three bedrooms? How to choose a flat layout by who lives in it, what to check on a floor plan, and what each size costs.",
     date: "2026-11-20",
-    readMin: 6,
-    tag: "Guides",
-    image: balcony,
-    imageAlt: "A furnished terrace with a sofa and a tea table",
-    lead: "The right layout is less about square metres and more about how you live: who sleeps where, where you work, how often guests stay. Here is how we help buyers decide.",
+    updated: "2026-12-22",
+    tag: "Choosing",
+    lead: "Choose a layout by the people, not by the square metres: count who will sleep in the home over the next ten years, add a place to work if anyone needs one, and only then compare prices. A plan that fits today but not in three years is the most expensive one.",
     body: [
-      { type: "h2", text: "Start with the next ten years, not the next one" },
-      { type: "p", text: "Most people move every 7–10 years. Before comparing prices, write down who will live in the home in that period: a partner, children, a parent, a home office. A layout that fits today but not in three years is the most expensive one." },
-      { type: "h2", text: "What each type is good for" },
-      { type: "list", items: typeLines },
+      { type: "h2", text: "Start with the next ten years" },
+      { type: "p", text: "Most people move every seven to ten years. Before you compare prices, write down who will live in the home during that time: a partner, children, a parent, a guest who stays for a month. Then add what they need a door for. A child’s sleep and a video call do not share a room well." },
+      { type: "h2", text: "What each size is good for" },
+      { type: "table", head: ["Type", "Area", "Price from", "Suits"], rows: typeRows },
       { type: "h2", text: "Five things to check on a floor plan" },
       {
         type: "list",
         items: [
-          "Daylight: corner and three-sided layouts get light from two or three directions.",
-          "Storage: a wardrobe niche in the hallway saves a whole cupboard in the bedroom.",
-          "Kitchen-living room: in “euro” layouts the kitchen is part of the living room – great for families who cook together.",
-          "Bathrooms: from two bedrooms, a second toilet makes mornings much calmer.",
-          "Outdoor space: a loggia or terrace is an extra room for half the year.",
+          "Daylight. Find the windows first. A flat on a corner gets light from two sides, a three-sided one from morning to evening.",
+          "The kitchen. Open to the living room it is sociable and makes a small flat feel larger. Behind a door it keeps smells and noise in.",
+          "Storage. A wardrobe in the hall saves a whole cupboard in the bedroom.",
+          "The second toilet. From two bedrooms up, it makes mornings much calmer.",
+          "Outdoor space. A loggia with glazing works from March to November, an open balcony mostly in summer.",
         ],
       },
-      { type: "tip", text: "Use the “Compare” button on apartment cards to put up to four layouts side by side – area, floor, price per m² and advantages." },
+      { type: "tip", text: "Press Compare on up to four homes and see area, floor, price per m² and finish side by side." },
       { type: "h2", text: "Floor and view" },
-      { type: "p", text: "Lower floors are quicker to reach and usually cheaper; upper floors have better views and more light. In AQUA, apartments above the 8th floor of Houses 5 and 6 look over Blue Lake." },
+      { type: "p", text: "Lower floors are quicker to reach and usually cheaper. Upper floors have more light and longer views: from about the 8th floor of Houses 5 and 6 you look over Blue Lake. If you have a pram or a dog, the time you spend waiting for the lift counts too." },
+      { type: "h2", text: "Check it with furniture" },
+      { type: "p", text: "Every plan on this site is drawn with furniture at real size and at the same scale as its neighbours. Measure your sofa and your bed, then look for the free floor that is left. You need about 70 cm to walk past a piece of furniture and 90 cm in front of a wardrobe." },
+    ],
+    faq: [
+      { q: "How big should a flat be for two people?", a: "A 1-bedroom flat of 50 to 57 m² is comfortable for two, including one person working from home. A studio works if you are out most of the day." },
+      { q: "Is an open-plan kitchen better?", a: "It is better for small flats and for people who cook together. Choose a separate kitchen if someone sleeps or works in the living room." },
     ],
     related: [
       { href: "/floor-plans", label: "All floor plans" },
-      { href: "/compare", label: "Compare apartments" },
-      { href: "/apartments", label: "Apartment catalogue" },
+      { href: "/apartments", label: "All homes for sale" },
+      { href: "/compare", label: "Compare homes" },
     ],
   },
   {
     slug: "buying-off-plan-guide",
-    title: "Buying off-plan: stages, keys and payments explained",
-    description: "How buying an apartment in a building under construction works: reservation, escrow, construction stages, handover of keys and what to check.",
+    title: "Buying off-plan: what happens between the reservation and the keys",
+    metaTitle: "Buying off-plan, step by step",
+    description: "How buying a flat that is still being built works: reservation, contract, escrow, building stages, the inspection before handover and what to check.",
     date: "2026-10-28",
-    readMin: 7,
+    updated: "2026-12-22",
     tag: "Buying",
-    image: construction,
-    imageAlt: "A completed courtyard between the first houses of the neighbourhood",
-    lead: "Buying before a house is finished usually means a better price and a wider choice of apartments. It also raises questions: is the money safe, what if construction is delayed, when do I get the keys?",
+    lead: "Buying off-plan means signing for a home before the house is finished. You reserve it, sign a purchase agreement, and pay into an escrow account that the developer cannot touch until the handover. In return you usually get a lower price and a wider choice.",
     body: [
-      { type: "h2", text: "1. Reservation" },
-      { type: "p", text: "A free reservation holds the apartment and its price for 3 days. During that time you can talk to a bank, check documents and visit the show flat." },
-      { type: "h2", text: "2. Contract and escrow" },
-      { type: "p", text: "You sign a purchase agreement and pay into an escrow account at a partner bank. The developer cannot use that money until the house is completed and handed over – this protects you if anything goes wrong." },
-      { type: "h2", text: "3. Construction stages" },
-      { type: "p", text: `${site.name} is built in three stages, two houses each. You can follow each stage on the construction progress page, with a photo report every quarter.` },
-      { type: "h2", text: "4. Handover" },
+      { type: "h2", text: "The order of events" },
+      {
+        type: "steps",
+        items: [
+          "Reservation. Free of charge, it holds the home and its price for 3 days. Use them to talk to a bank, read the documents and visit the show flat.",
+          "Contract. You sign a purchase agreement. It names the home, the price, the finish and the date by which the house must be ready.",
+          "Escrow. You pay into an account at a partner bank, at once or in parts. The money stays there until the house is finished.",
+          "Building. You wait, and follow the work in the quarterly photo reports.",
+          "Inspection. You walk through the finished home with an engineer and list anything that is not right.",
+          "Keys. Defects are fixed, you sign the handover certificate and move in.",
+        ],
+      },
+      { type: "h2", text: "What protects your money" },
+      { type: "p", text: "The escrow account does. The bank holds your payment and releases it to the developer only after the house is completed and handed over. If the house is not finished, the money is still at the bank." },
+      { type: "h2", text: "How the building stages work" },
+      { type: "p", text: `${site.name} is built in three stages of two houses each. Houses 1 and 2 come first, with keys in Q4 2026; Houses 3 and 4 follow in Q2 2027 and Houses 5 and 6 in Q4 2027. A later stage means a longer wait, more time to pay in instalments, and the highest discount for paying in full.` },
+      { type: "h2", text: "What to check at the inspection" },
       {
         type: "list",
         items: [
-          "You receive an invitation to inspect the apartment.",
-          "Together with an engineer you check walls, windows, plumbing and electrics.",
-          "Any defects are fixed before you sign the handover certificate.",
-          "You get the keys and the warranty documents: 5 years on the building, 3 years on engineering systems.",
+          "Walls and floors: put a long level against them.",
+          "Windows and balcony doors: open and close every one, and hold a hand to the seals.",
+          "Water: run all taps at once and check the drains.",
+          "Electricity: test every socket with a phone charger.",
+          "Ventilation: a sheet of paper should stick to the grille.",
         ],
       },
-      { type: "tip", text: "Ask for the planning consent, the building permit and the project declaration before you sign. They are listed on our Documents page." },
+      { type: "p", text: "Defects are fixed before you sign the certificate. After that the warranty covers the building for 5 years and heating, plumbing and electrics for 3 years." },
+      { type: "tip", text: "Ask for the planning consent, the building permit and the project declaration before you sign. The documents page lists them all." },
+    ],
+    faq: [
+      { q: "Is it safe to buy a flat that is not built yet?", a: "It is safe when your payment goes into an escrow account: the bank keeps it until the house is finished and handed over. Avoid paying a developer directly before completion." },
+      { q: "Can I sell the flat before I get the keys?", a: "Your purchase agreement says whether and how you can pass it on. Read that clause before you sign, and ask the sales office about anything unclear." },
     ],
     related: [
-      { href: "/progress", label: "Construction progress" },
-      { href: "/documents", label: "Project documents" },
-      { href: "/purchase", label: "Ways to purchase" },
+      { href: "/progress", label: "Building progress" },
+      { href: "/documents", label: "Documents" },
+      { href: "/purchase", label: "Ways to pay" },
     ],
   },
   {
     slug: "blue-lake-neighbourhood-guide",
-    title: "Life at Blue Lake: a neighbourhood guide",
-    description: "What is around AQUA Residence: the lake promenade, the eco-trail, schools, shops, sport and how long it takes to reach the city centre.",
+    title: "Living at Blue Lake: a neighbourhood guide",
+    metaTitle: "Living at Blue Lake, Larkmere",
+    description: "What is around AQUA Residence in Larkmere: the lake promenade, the eco-trail, schools, shops and sport, with walking times and the way into town.",
     date: "2026-09-15",
-    readMin: 5,
+    updated: "2026-12-22",
     tag: "Neighbourhood",
-    image: horizon,
-    imageAlt: "Meadows and the horizon at sunset near Blue Lake",
-    lead: `${site.name} sits between the town and the water. Ten minutes on foot in one direction is the Blue Lake promenade; fifteen in the other is the train to the city.`,
+    lead: `${site.name} stands between the town and the water. Nine minutes on foot in one direction is the Blue Lake promenade; fifteen in the other is the train that reaches the city centre in another fifteen. Shops, a clinic and a kindergarten are closer than either.`,
     body: [
       { type: "h2", text: "The lake" },
-      { type: "p", text: "The Blue Lake promenade is a 9-minute walk away: a sandy beach, boat rental in summer and a 3 km path around the water that is popular with runners." },
+      { type: "p", text: "The promenade starts nine minutes from the courtyard. There is a sandy beach, boats for hire in summer, picnic lawns, and a 3 km path around the water that runners like early in the morning." },
       { type: "h2", text: "The eco-trail" },
-      { type: "p", text: "A 6 km boardwalk loop through the meadows and the pine wood starts 12 minutes from the courtyard. It is flat, lit in the evening and suitable for prams." },
-      { type: "h2", text: "Everyday life" },
+      { type: "p", text: "A 6 km loop of boardwalk runs through the meadows and the pine wood. It begins 12 minutes from the courtyard, is flat all the way, lit in the evening and wide enough for a pram. Allow an hour and a half at walking pace." },
+      { type: "h2", text: "Everyday errands" },
       {
-        type: "list",
-        items: [
-          "Supermarket – 2 minutes, open 7:00–23:00.",
-          "Kindergarten “Sunny” – inside the neighbourhood, House 3.",
-          "School № 5 – 7 minutes, with a safe crossing on Park Avenue.",
-          "Clinic – 6 minutes.",
-          "Riverside mall with a cinema – 10 minutes.",
+        type: "table",
+        head: ["Place", "On foot", "Good to know"],
+        rows: [
+          ["Supermarket", "2 min", "Open from 7:00 to 23:00, delivers"],
+          ["Bus stop", "2 min", "Routes 12, 31 and 47"],
+          ["Kindergarten Sunny", "3 min", "In House 3, 120 children"],
+          ["Clinic", "6 min", "Family doctors, dentists, a children’s department"],
+          ["School No. 5", "7 min", "Safe crossing on Park Avenue"],
+          ["Riverside mall", "10 min", "Cinema, food court, 120 shops"],
         ],
       },
-      { type: "h2", text: "Getting to town" },
-      { type: "p", text: `By train: ${site.location.cityCentre}. By bus: 25 minutes. By bike: 30 minutes on a protected lane along the Coastal Highway.` },
+      { type: "h2", text: "Sport" },
+      { type: "p", text: "The fitness club, 8 minutes away, has a 25-metre pool, a gym and group classes. The city stadium is 14 minutes away: a running track and football pitches, with an ice rink in winter. In the neighbourhood itself, the sports ground sits in the middle of the courtyard." },
+      { type: "h2", text: "Getting into town" },
+      { type: "p", text: "The train is the quickest way: 15 minutes to the city centre, every 10 minutes at peak time. A car takes about 20 minutes, the bus 25, and a bicycle 30 on a protected lane along the Coastal Highway." },
+    ],
+    faq: [
+      { q: "How far is Blue Lake from AQUA Residence?", a: "Nine minutes on foot to the promenade and the beach." },
+      { q: "Can I live there without a car?", a: "Yes. Shops, a clinic, schools and the bus are within 10 minutes on foot, and the train station is 15 minutes away." },
     ],
     related: [
       { href: "/location", label: "Location and map" },
-      { href: "/genplan", label: "General plan" },
-      { href: "/apartments", label: "Choose an apartment" },
+      { href: "/genplan", label: "Site plan" },
+      { href: "/apartments", label: "Homes for sale" },
     ],
   },
 ];
 
 export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug);
 
-export const wordsOf = (p: Post) =>
-  [p.lead, ...p.body.flatMap((b) => (b.type === "list" ? b.items : [b.text]))].join(" ").split(/\s+/).length;
+const textOf = (b: Block) => (b.type === "list" || b.type === "steps" ? b.items.join(" ") : b.type === "table" ? b.rows.flat().join(" ") : b.text);
+export const wordsOf = (p: Post) => [p.lead, ...p.body.map(textOf), ...(p.faq ?? []).flatMap((x) => [x.q, x.a])].join(" ").split(/\s+/).length;
+/** reading time at 220 words a minute: "3 minutes" */
+export const readTime = (p: Post) => plural(Math.max(1, Math.round(wordsOf(p) / 220)), "minute");
+/** anchor of a heading */
+export const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

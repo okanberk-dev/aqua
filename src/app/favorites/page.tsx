@@ -1,15 +1,28 @@
+import { EmptyHomes } from "@/components/homes/EmptyHomes";
+import { SavedHomes } from "@/components/homes/SavedHomes";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { IconHeart } from "@/components/ui/Icons";
 import { pageMeta } from "@/lib/seo";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { FavoritesList } from "@/components/apartments/FavoritesList";
 
-export const metadata = pageMeta({ title: "Favourites", description: "Apartments you saved.", path: "/favorites", noindex: true });
+export const metadata = pageMeta({
+  title: "Saved homes",
+  description: "The homes you saved while browsing. The list is kept in this browser only and is not sent to anyone.",
+  path: "/favorites",
+  card: "saved",
+  noindex: true,
+});
 
-export default function FavoritesPage() {
+export default function SavedPage() {
   return (
-    <div className="wrap pb-24 pt-4 xl:pb-32">
-      <Breadcrumbs items={[{ href: "/", label: "Main" }, { href: "/apartments", label: "Apartments" }, { label: "Favourites" }]} />
-      <h1 className="t-h1 mb-8 mt-6 md:mb-12 xl:mt-8">Favourites</h1>
-      <FavoritesList />
-    </div>
+    <>
+      <PageIntro path={crumbs({ href: "/apartments", label: "Homes" }, { label: "Saved homes" })} title="Saved homes" lead="The list is kept in this browser only. Nobody else sees it, us included." />
+      <SavedHomes
+        empty={
+          <EmptyHomes title="Nothing saved yet">
+            Choose a lit window, or press the heart <IconHeart size={20} className="inline align-[-0.15em]" /> on any home in the list. It will wait for you here.
+          </EmptyHomes>
+        }
+      />
+    </>
   );
 }

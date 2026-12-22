@@ -1,47 +1,39 @@
 import type { ReactNode } from "react";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
+import { date } from "@/lib/format";
 import { site } from "@/lib/site";
 
-const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
+/** every path starts at the site itself */
+export const crumbs = (...rest: Crumb[]): Crumb[] => [{ href: "/", label: site.name }, ...rest];
+
+export function Updated({ on = site.updatedAt, className }: { on?: string; className?: string }) {
+  return (
+    <p className={className ?? "t-small text-lake-soft"}>
+      Updated <time dateTime={on}>{date(on)}</time>
+    </p>
+  );
+}
 
 /**
- * Standard top of a content page: breadcrumbs, H1 and a short answer-first summary
- * (the paragraph search engines and AI assistants are most likely to quote).
+ * Top of a page: the path, the headline and the answer in short. `data-answer` marks the
+ * paragraph for voice assistants (see `speakable` in lib/schema.ts).
  */
-export function PageIntro({
-  crumbs,
-  title,
-  lead,
-  updated = true,
-  aside,
-  children,
-}: {
-  crumbs: { href?: string; label: string }[];
-  title: ReactNode;
-  lead?: ReactNode;
-  updated?: boolean | string;
-  aside?: ReactNode;
-  children?: ReactNode;
-}) {
-  const date = typeof updated === "string" ? updated : site.updatedAt;
+export function PageIntro({ path, title, lead, updated, children }: { path: Crumb[]; title: ReactNode; lead?: ReactNode; updated?: string | boolean; children?: ReactNode }) {
   return (
-    <header className="wrap pb-10 pt-4 md:pb-14 xl:pb-16">
-      <Breadcrumbs items={crumbs} />
-      <div className="grid-12 mt-8 gap-y-6 md:mt-10 xl:mt-14">
-        <h1 className="t-h1 col-span-4 anim-rise md:col-span-8 xl:col-span-7">{title}</h1>
-        {aside && <div className="col-span-4 md:col-span-4 xl:col-span-4 xl:col-start-9">{aside}</div>}
+    <header className="wrap pb-12 pt-5 md:pb-16 md:pt-7">
+      <Breadcrumbs items={path} />
+      <div className="mt-7 grid gap-x-12 gap-y-6 md:mt-12 lg:grid-cols-12 lg:items-end">
+        <h1 className="t-h1 lg:col-span-7">{title}</h1>
         {lead && (
-          <div className="col-span-4 md:col-span-8 xl:col-span-6">
-            <p className="text-[15px] leading-[1.45] tracking-[-0.01em] text-ash-70 xl:text-[17px]">{lead}</p>
-            {updated && (
-              <p className="t-label mt-4">
-                Updated <time dateTime={date}>{fmt.format(new Date(`${date}T12:00:00Z`))}</time>
-              </p>
-            )}
+          <div className="lg:col-span-5">
+            <p data-answer className="t-lead max-w-[62ch]">
+              {lead}
+            </p>
+            {updated && <Updated on={typeof updated === "string" ? updated : undefined} className="t-small mt-4 text-lake-soft" />}
           </div>
         )}
-        {children}
       </div>
+      {children}
     </header>
   );
 }

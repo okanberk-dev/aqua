@@ -1,78 +1,78 @@
 import Image from "next/image";
 import construction from "@/assets/photos/construction.jpg";
+import { LinkList } from "@/components/page/LinkList";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { VisitBand } from "@/components/page/VisitBand";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PRINCIPLES, TIMELINE } from "@/lib/content/project";
+import { num } from "@/lib/format";
+import { ID, pageGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { PageIntro } from "@/components/page/PageIntro";
-import { SectionHead } from "@/components/page/SectionHead";
-import { CtaBlock } from "@/components/page/CtaBlock";
-import { LinkGrid } from "@/components/page/LinkGrid";
-import { About } from "@/components/home/About";
-import { Reveal } from "@/components/ui/Reveal";
 
-export const metadata = pageMeta({
-  title: `About ${site.developer.name}`,
-  description: `${site.developer.name} has built ${site.developer.projects} neighbourhoods and delivered ${site.developer.homesDelivered.toLocaleString("en-GB")} homes since ${site.developer.founded}. Our principles, history and what we are building by Blue Lake.`,
+const dev = site.developer;
+const META = {
+  title: `About ${dev.name}`,
+  description: `${dev.name} has built ${dev.projects} neighbourhoods and handed over ${num(dev.homesDelivered)} homes since ${dev.founded}. What we believe in, how we got here and what we build by Blue Lake.`,
   path: "/about",
-  image: construction,
-  imageAlt: "A completed car-free courtyard",
-});
+  card: "about",
+};
+export const metadata = pageMeta(META);
 
 export default function AboutPage() {
+  const path = crumbs({ label: "About the developer" });
   return (
     <>
       <PageIntro
-        crumbs={[{ href: "/", label: "Main" }, { label: "About" }]}
-        title={`About ${site.developer.name}`}
-        lead={`${site.developer.name} is a developer founded in ${site.developer.founded}. We have delivered ${site.developer.homesDelivered.toLocaleString("en-GB")} homes in ${site.developer.projects} neighbourhoods and design, build and manage each of them with one team. ${site.name} by Blue Lake is our largest project so far.`}
+        path={path}
+        title="We have built neighbourhoods since 2009"
+        lead={`${dev.name} has handed over ${num(dev.homesDelivered)} homes in ${dev.projects} neighbourhoods. One team designs, builds and looks after each of them. ${site.name} by Blue Lake is the largest so far.`}
       />
+      <Image src={construction} alt="A planted courtyard with lawns, young trees and curved paths between the houses" sizes="100vw" preload placeholder="blur" className="h-[clamp(240px,40vw,680px)] w-full object-cover" />
 
-      <About />
-
-      <section className="wrap section-y !pt-0" aria-labelledby="principles">
-        <SectionHead id="principles" title="What we believe in" />
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {PRINCIPLES.map((p, i) => (
-            <Reveal as="li" key={p.title} delay={i * 90} className="flex min-h-[260px] flex-col justify-between rounded-sm bg-surface-2 p-5 xl:min-h-[320px] xl:p-6">
-              <span className="t-label">{String(i + 1).padStart(2, "0")}</span>
-              <span>
-                <h3 className="text-[clamp(22px,1.8vw,34px)] uppercase leading-[1.05] tracking-[-0.04em]">{p.title}</h3>
-                <p className="t-body mt-4">{p.text}</p>
-              </span>
-            </Reveal>
+      <section aria-labelledby="principles" className="wrap section grid gap-x-12 gap-y-10 lg:grid-cols-12">
+        <h2 id="principles" className="t-h2 lg:col-span-4">
+          What we hold on to
+        </h2>
+        <ul className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+          {PRINCIPLES.map((p) => (
+            <li key={p.title}>
+              <h3 className="t-h3">{p.title}</h3>
+              <p className="mt-2 max-w-[44ch]">{p.text}</p>
+            </li>
           ))}
         </ul>
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="history">
-        <SectionHead id="history" title="Our story" />
-        <div className="grid-12 gap-y-8">
-          <ol className="col-span-4 md:col-span-6">
+      <section aria-labelledby="history" className="bg-mist">
+        <div className="wrap grid gap-x-12 gap-y-10 py-16 md:py-24 lg:grid-cols-12">
+          <h2 id="history" className="t-h2 lg:col-span-4">
+            How we got here
+          </h2>
+          <ol className="lg:col-span-7 lg:col-start-6">
             {TIMELINE.map((t) => (
-              <li key={t.year} className="grid grid-cols-[88px_1fr] gap-4 border-b border-ash-12 py-5 xl:grid-cols-[120px_1fr]">
-                <span className="t-h3">{t.year}</span>
-                <span className="t-body !text-[13px] xl:!text-[15px]">{t.text}</span>
+              <li key={t.year} className="grid grid-cols-[84px_1fr] items-baseline border-t border-field/50 py-5 first:border-0 first:pt-0 md:grid-cols-[132px_1fr]">
+                <span className="t-fig text-[24px] md:text-[30px]">{t.year}</span>
+                <span className="max-w-[52ch]">{t.text}</span>
               </li>
             ))}
           </ol>
-          <div className="relative col-span-4 min-h-[320px] overflow-hidden rounded-card md:col-span-6">
-            <Image src={construction} alt="A finished courtyard with lawns and playgrounds" fill placeholder="blur" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </div>
         </div>
       </section>
 
-      <section className="wrap pb-20 md:pb-28" aria-label="More about the project">
-        <LinkGrid
+      <section aria-label="More about the project" className="wrap py-16 md:py-24">
+        <LinkList
           links={[
-            { href: "/progress", title: "Construction progress", text: "Quarterly photo reports and milestones." },
-            { href: "/documents", title: "Documents", text: "Permits, project declaration and contract templates." },
-            { href: "/genplan", title: "General plan", text: "Six houses in three stages around one courtyard." },
+            { href: "/progress", title: "Building progress", text: "Reports every quarter, with photos and dates." },
+            { href: "/documents", title: "Documents", text: "Permits, the project declaration and sample contracts." },
+            { href: "/genplan", title: "Site plan", text: "Six houses in three stages around one courtyard." },
           ]}
         />
       </section>
 
-      <CtaBlock title="Talk to the people who build it" text="Our engineers and sales team answer questions about construction, finishing and timelines." context="About" button="Ask a question" kind="question" />
+      <VisitBand title="Ask the people who build it" text="Our engineers and the sales team answer questions about the construction, the finish and the dates." kind="question" button="Ask a question" context="About the developer" />
 
+      <JsonLd data={pageGraph({ ...META, type: "AboutPage", name: META.title, crumbs: path, main: ID.org })} />
     </>
   );
 }

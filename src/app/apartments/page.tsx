@@ -1,46 +1,45 @@
-import Link from "next/link";
-import { Catalog } from "@/components/apartments/Catalog";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Squiggle } from "@/components/ui/Doodles";
+import { Catalog } from "@/components/homes/Catalog";
+import { PageIntro, crumbs } from "@/components/page/PageIntro";
+import { VisitBand } from "@/components/page/VisitBand";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { APARTMENTS, ROOM_TYPES, byRooms, maxArea, maxPrice, minArea, minPrice, statsOf } from "@/lib/apartments";
-import { money } from "@/lib/format";
-import { residence } from "@/lib/schema";
-import { pageMeta } from "@/lib/seo";
+import { APARTMENTS, maxArea, maxPrice, minArea, minPrice } from "@/lib/apartments";
+import { area, money } from "@/lib/format";
+import { homeItems, itemList, offersOf, pageGraph } from "@/lib/schema";
+import { abs, pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: `Apartments for sale – ${APARTMENTS.length} available`,
-  description: `${APARTMENTS.length} apartments for sale in ${site.name}, ${site.location.city}: studios to 3-bedroom flats, ${minArea}–${maxArea} m², ${money(minPrice)}–${money(maxPrice)}. Filter by floor, area, price and view.`,
+const META = {
+  title: `${APARTMENTS.length} flats and studios for sale`,
+  description: `Homes for sale by Blue Lake in ${site.location.city}: studios to 3-bedroom flats, ${minArea} to ${maxArea} m², ${money(minPrice)} to ${money(maxPrice)}. Filter by size, price, floor, house and keys.`,
   path: "/apartments",
-});
+  card: "apartments",
+};
+export const metadata = pageMeta(META);
 
-export default function ApartmentsPage() {
+export default function HomesPage() {
+  const path = crumbs({ label: "Homes" });
   return (
-    <div className="wrap pb-24 pt-4 xl:pb-32">
-      <Breadcrumbs items={[{ href: "/", label: "Main" }, { label: "Apartments" }]} />
-      <div className="grid-12 mb-8 mt-6 gap-y-6 md:mb-12 xl:mt-8">
-        <h1 className="t-h1 relative col-span-4 w-fit md:col-span-7">
-          Apartment choosing
-          <Squiggle className="absolute -bottom-3 left-[52%] h-4 w-[48%]" delay={500} />
-        </h1>
-        <div className="col-span-4 self-end md:col-span-5 xl:col-span-4 xl:col-start-9">
-          <p className="t-body">
-            {APARTMENTS.length} apartments are on sale in {site.name}, from {minArea} m² studios to {maxArea} m² 3-bedroom flats, priced {money(minPrice)}–{money(maxPrice)}.
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-1">
-            {ROOM_TYPES.map((t) => (
-              <li key={t.slug}>
-                <Link href={`/floor-plans/${t.slug}`} className="chip hover:bg-ink hover:text-white">
-                  {t.plural} · {statsOf(byRooms(t.rooms)).count}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <>
+      <PageIntro
+        path={path}
+        title={`${APARTMENTS.length} homes for sale`}
+        lead={`Studios to 3-bedroom flats, ${minArea} to ${area(maxArea)}, from ${money(minPrice)} to ${money(maxPrice)}. All plans are drawn at one scale, so a larger home looks larger.`}
+      />
+      <div className="wrap pb-20 md:pb-32">
+        <Catalog />
       </div>
-      <Catalog />
-      <JsonLd data={residence()} />
-    </div>
+      <VisitBand title="Cannot decide between two?" text="Tell us what matters to you and we will show you the right show flats, on site or on a video call." />
+      <JsonLd
+        data={pageGraph({
+          ...META,
+          type: "CollectionPage",
+          name: META.title,
+          crumbs: path,
+          main: abs("/apartments#list"),
+          props: offersOf(APARTMENTS),
+          extra: [itemList("/apartments", `Homes for sale in ${site.name}`, homeItems(APARTMENTS))],
+        })}
+      />
+    </>
   );
 }
