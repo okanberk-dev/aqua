@@ -14,8 +14,10 @@ export type PlanRoom = {
   /** extra rectangles that belong to the same room (L-shapes, wide openings) */
   plus?: Rect[];
   kind?: "wet" | "out";
-  /** centre of the label, when the middle of `at` is not a good place */
-  label?: [number, number];
+  /** centre of the label: a place in the room where it touches no furniture and no door */
+  label: [number, number];
+  /** how wide the drawing has to be, in pixels, for the name to fit as well (see PlanWithRooms) */
+  nameFrom?: 520 | 580 | 660 | 740 | 820;
 };
 
 type Opening =
@@ -131,9 +133,9 @@ export const PLANS: Record<string, PlanSpec> = {
     h: 826,
     outline: box(400, 826),
     rooms: [
-      { name: "Bathroom", at: [30, 30, 165, 215], kind: "wet", label: [112, 158] },
-      { name: "Living and kitchen", at: [30, 257, 340, 400], plus: [[207, 30, 163, 230]], label: [150, 590] },
-      { name: "Loggia", at: [30, 687, 340, 124], kind: "out", label: [200, 760] },
+      { name: "Bathroom", at: [30, 30, 165, 215], kind: "wet", label: [112, 150] },
+      { name: "Living and kitchen", at: [30, 257, 340, 400], plus: [[207, 30, 163, 230]], label: [156, 561] },
+      { name: "Loggia", at: [30, 687, 340, 124], kind: "out", label: [244, 747] },
     ],
     openings: [
       { t: "door", at: [226, 0, 90, 30], hinge: "a", into: "+", front: true },
@@ -163,8 +165,8 @@ export const PLANS: Record<string, PlanSpec> = {
     h: 812,
     outline: box(420, 812),
     rooms: [
-      { name: "Shower room", at: [225, 30, 165, 215], kind: "wet", label: [307, 160] },
-      { name: "Living and kitchen", at: [30, 257, 360, 525], plus: [[30, 30, 183, 230]], label: [205, 520] },
+      { name: "Shower room", at: [225, 30, 165, 215], kind: "wet", label: [307, 150] },
+      { name: "Living and kitchen", at: [30, 257, 360, 525], plus: [[30, 30, 183, 230]], label: [208, 557] },
     ],
     openings: [
       { t: "door", at: [92, 0, 90, 30], hinge: "b", into: "+", front: true },
@@ -193,9 +195,9 @@ export const PLANS: Record<string, PlanSpec> = {
     h: 440,
     outline: box(902, 440),
     rooms: [
-      { name: "Bathroom", at: [30, 222, 210, 188], kind: "wet", label: [150, 300] },
-      { name: "Living and kitchen", at: [252, 30, 460, 380], plus: [[30, 30, 226, 180]], label: [470, 190] },
-      { name: "Loggia", at: [742, 30, 145, 380], kind: "out", label: [815, 276] },
+      { name: "Bathroom", at: [30, 222, 210, 188], kind: "wet", label: [164, 282] },
+      { name: "Living and kitchen", at: [252, 30, 460, 380], plus: [[30, 30, 226, 180]], label: [482, 194] },
+      { name: "Loggia", at: [742, 30, 145, 380], kind: "out", label: [836, 274], nameFrom: 520 },
     ],
     openings: [
       { t: "door", at: [0, 66, 30, 90], hinge: "a", into: "+", front: true },
@@ -226,11 +228,11 @@ export const PLANS: Record<string, PlanSpec> = {
     h: 802,
     outline: box(860, 802),
     rooms: [
-      { name: "Living and kitchen", at: [30, 30, 600, 380], label: [250, 230] },
-      { name: "Loggia", at: [660, 30, 185, 380], kind: "out", label: [752, 250] },
-      { name: "Hall", at: [30, 422, 378, 168], plus: [[262, 586, 146, 186]], label: [250, 512] },
-      { name: "Bathroom", at: [30, 602, 220, 170], kind: "wet", label: [128, 700] },
-      { name: "Bedroom", at: [420, 422, 410, 350], label: [520, 512] },
+      { name: "Living and kitchen", at: [30, 30, 600, 380], label: [416, 182] },
+      { name: "Loggia", at: [660, 30, 185, 380], kind: "out", label: [778, 266] },
+      { name: "Hall", at: [30, 422, 378, 168], plus: [[262, 586, 146, 186]], label: [284, 474] },
+      { name: "Bathroom", at: [30, 602, 220, 170], kind: "wet", label: [176, 666] },
+      { name: "Bedroom", at: [420, 422, 410, 350], label: [530, 554] },
     ],
     openings: [
       { t: "door", at: [0, 456, 30, 90], hinge: "a", into: "+", front: true },
@@ -269,11 +271,11 @@ export const PLANS: Record<string, PlanSpec> = {
     outline: box(964, 648),
     balcony: [330, -112, 250, 112],
     rooms: [
-      { name: "Kitchen", at: [30, 30, 250, 380], label: [190, 330] },
-      { name: "Living room", at: [292, 30, 330, 420], label: [456, 190] },
-      { name: "Bedroom", at: [634, 30, 300, 420], label: [780, 370] },
-      { name: "Bathroom", at: [30, 422, 220, 196], kind: "wet", label: [146, 520] },
-      { name: "Hall", at: [262, 462, 672, 156], label: [560, 540] },
+      { name: "Kitchen", at: [30, 30, 250, 380], label: [176, 94] },
+      { name: "Living room", at: [292, 30, 330, 420], label: [430, 154] },
+      { name: "Bedroom", at: [634, 30, 300, 420], label: [784, 318] },
+      { name: "Bathroom", at: [30, 422, 220, 196], kind: "wet", label: [140, 526], nameFrom: 580 },
+      { name: "Hall", at: [262, 462, 672, 156], label: [596, 510] },
     ],
     openings: [
       { t: "door", at: [934, 500, 30, 90], hinge: "a", into: "-", front: true },
@@ -312,18 +314,18 @@ export const PLANS: Record<string, PlanSpec> = {
     outline: box(1052, 854),
     balcony: [120, -130, 380, 130],
     rooms: [
-      { name: "Living and kitchen", at: [30, 30, 600, 450], label: [330, 240] },
-      { name: "Bedroom 1", at: [642, 30, 380, 450], label: [742, 300] },
-      { name: "Hall", at: [30, 492, 520, 140], label: [270, 566] },
-      { name: "Toilet", at: [30, 644, 110, 180], kind: "wet", label: [85, 736] },
-      { name: "Bathroom", at: [152, 644, 260, 180], kind: "wet", label: [250, 762] },
-      { name: "Store", at: [424, 644, 126, 180], label: [487, 704] },
-      { name: "Bedroom 2", at: [562, 492, 460, 332], label: [690, 700] },
+      { name: "Living and kitchen", at: [30, 30, 600, 450], label: [444, 254] },
+      { name: "Bedroom 1", at: [642, 30, 380, 450], label: [832, 354] },
+      { name: "Hall", at: [30, 492, 520, 140], label: [236, 556] },
+      { name: "Toilet", at: [30, 644, 110, 180], kind: "wet", label: [104, 736], nameFrom: 740 },
+      { name: "Bathroom", at: [152, 644, 260, 180], kind: "wet", label: [302, 696] },
+      { name: "Store", at: [424, 644, 126, 180], label: [486, 712] },
+      { name: "Bedroom 2", at: [562, 492, 460, 332], label: [820, 656] },
     ],
     openings: [
       { t: "door", at: [0, 516, 30, 90], hinge: "a", into: "+", front: true },
       { t: "gap", at: [180, 480, 170, 12] },
-            { t: "door", at: [630, 390, 12, 80], hinge: "b", into: "+" },
+      { t: "door", at: [630, 390, 12, 80], hinge: "b", into: "+" },
       { t: "door", at: [550, 530, 12, 80], hinge: "a", into: "+" },
       { t: "door", at: [48, 632, 72, 12], hinge: "a", into: "+" },
       { t: "door", at: [320, 632, 75, 12], hinge: "b", into: "-" },
@@ -366,14 +368,14 @@ export const PLANS: Record<string, PlanSpec> = {
     outline: box(1054, 834),
     balcony: [410, -120, 300, 120],
     rooms: [
-      { name: "Bedroom 1", at: [30, 30, 330, 450], label: [262, 400] },
-      { name: "Living room", at: [372, 30, 380, 450], label: [562, 230] },
-      { name: "Kitchen", at: [764, 30, 260, 450], label: [868, 240] },
-      { name: "Bedroom 2", at: [30, 492, 462, 312], label: [300, 650] },
-      { name: "Hall", at: [504, 492, 520, 140], label: [720, 566] },
-      { name: "Store", at: [504, 644, 126, 160], label: [567, 694] },
-      { name: "Bathroom", at: [642, 644, 260, 160], kind: "wet", label: [800, 690] },
-      { name: "Toilet", at: [914, 644, 110, 160], kind: "wet", label: [968, 730] },
+      { name: "Bedroom 1", at: [30, 30, 330, 450], label: [192, 350] },
+      { name: "Living room", at: [372, 30, 380, 450], label: [550, 418] },
+      { name: "Kitchen", at: [764, 30, 260, 450], label: [870, 310] },
+      { name: "Bedroom 2", at: [30, 492, 462, 312], label: [288, 648] },
+      { name: "Hall", at: [504, 492, 520, 140], label: [818, 552] },
+      { name: "Store", at: [504, 644, 126, 160], label: [566, 696] },
+      { name: "Bathroom", at: [642, 644, 260, 160], kind: "wet", label: [764, 688], nameFrom: 520 },
+      { name: "Toilet", at: [914, 644, 110, 160], kind: "wet", label: [976, 668], nameFrom: 820 },
     ],
     openings: [
       { t: "door", at: [1024, 516, 30, 90], hinge: "a", into: "-", front: true },
@@ -428,15 +430,15 @@ export const PLANS: Record<string, PlanSpec> = {
       [0, 1030],
     ],
     rooms: [
-      { name: "Loggia", at: [30, 15, 470, 150], kind: "out", label: [330, 98] },
-      { name: "Living and kitchen", at: [30, 195, 470, 625], label: [270, 500] },
-      { name: "Hall", at: [30, 832, 470, 168], label: [240, 910] },
-      { name: "Bedroom 2", at: [512, 30, 350, 420], label: [740, 330] },
-      { name: "Main bedroom", at: [874, 30, 450, 420], label: [1010, 330] },
-      { name: "Corridor", at: [512, 462, 500, 140], label: [740, 532] },
-      { name: "Shower room", at: [512, 614, 200, 248], kind: "wet", label: [636, 720] },
-      { name: "Bathroom", at: [724, 614, 288, 248], kind: "wet", label: [890, 720] },
-      { name: "Bedroom 3", at: [1024, 462, 300, 400], label: [1200, 640] },
+      { name: "Loggia", at: [30, 15, 470, 150], kind: "out", label: [308, 91] },
+      { name: "Living and kitchen", at: [30, 195, 470, 625], label: [308, 507] },
+      { name: "Hall", at: [30, 832, 470, 168], label: [264, 888] },
+      { name: "Bedroom 2", at: [512, 30, 350, 420], label: [686, 302] },
+      { name: "Main bedroom", at: [874, 30, 450, 420], label: [1116, 326] },
+      { name: "Corridor", at: [512, 462, 500, 140], label: [910, 522] },
+      { name: "Shower room", at: [512, 614, 200, 248], kind: "wet", label: [634, 726], nameFrom: 820 },
+      { name: "Bathroom", at: [724, 614, 288, 248], kind: "wet", label: [878, 742], nameFrom: 520 },
+      { name: "Bedroom 3", at: [1024, 462, 300, 400], label: [1202, 718] },
     ],
     openings: [
       { t: "door", at: [330, 1000, 90, 30], hinge: "b", into: "-", front: true },
@@ -493,15 +495,15 @@ export const PLANS: Record<string, PlanSpec> = {
     outline: box(1264, 1032),
     balcony: [90, -130, 400, 130],
     rooms: [
-      { name: "Living room", at: [30, 30, 520, 440], label: [300, 250] },
-      { name: "Kitchen", at: [562, 30, 300, 440], label: [728, 200] },
-      { name: "Bedroom 2", at: [874, 30, 360, 440], label: [980, 330] },
-      { name: "Hall", at: [30, 482, 1204, 128], label: [560, 548] },
-      { name: "Main bedroom", at: [30, 622, 460, 380], label: [150, 720] },
-      { name: "Shower room", at: [502, 622, 180, 220], kind: "wet", label: [590, 742] },
-      { name: "Bathroom", at: [694, 622, 228, 220], kind: "wet", label: [820, 720] },
-      { name: "Dressing room", at: [502, 854, 420, 148], label: [712, 906] },
-      { name: "Bedroom 3", at: [934, 622, 300, 380], label: [1050, 720] },
+      { name: "Living room", at: [30, 30, 520, 440], label: [360, 250] },
+      { name: "Kitchen", at: [562, 30, 300, 440], label: [752, 338] },
+      { name: "Bedroom 2", at: [874, 30, 360, 440], label: [1052, 310] },
+      { name: "Hall", at: [30, 482, 1204, 128], label: [632, 546] },
+      { name: "Main bedroom", at: [30, 622, 460, 380], label: [180, 742] },
+      { name: "Shower room", at: [502, 622, 180, 220], kind: "wet", label: [592, 738], nameFrom: 660 },
+      { name: "Bathroom", at: [694, 622, 228, 220], kind: "wet", label: [844, 694], nameFrom: 660 },
+      { name: "Dressing room", at: [502, 854, 420, 148], label: [712, 898], nameFrom: 520 },
+      { name: "Bedroom 3", at: [934, 622, 300, 380], label: [1112, 746] },
     ],
     openings: [
       { t: "door", at: [0, 502, 30, 90], hinge: "a", into: "+", front: true },

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Row } from "@/components/facade/Row";
+import { Scene } from "@/components/facade/Scene";
 import { APARTMENTS } from "@/lib/apartments";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-      <Row lit={[]} />
+      <Scene name="row" className="block w-full min-w-[980px]" />
     </section>
   );
 }

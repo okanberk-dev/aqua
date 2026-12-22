@@ -14,7 +14,7 @@ import { ScaleBar } from "@/components/plan/ScaleBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { IconDownload } from "@/components/ui/Icons";
-import { APARTMENTS, FINISH, HOUSE_INFO, byHouse, getApartment, getHouse, mortgageFrom, nameOf, pricePerM2, roomTypeOf, similarTo, titleOf, typeOf, type Apartment } from "@/lib/apartments";
+import { APARTMENTS, FINISH, HOUSE_INFO, byHouse, getApartment, getHouse, monthsToKeys, mortgageFrom, nameOf, pricePerM2, roomTypeOf, similarTo, titleOf, typeOf, type Apartment } from "@/lib/apartments";
 import { cap, money, monthlyPayment, plural, sqft } from "@/lib/format";
 import { PLANS, bathroomsOf } from "@/lib/plans";
 import { ID, homeNode, offerOf, pageGraph } from "@/lib/schema";
@@ -24,9 +24,6 @@ import { site } from "@/lib/site";
 export function generateStaticParams() {
   return APARTMENTS.map((a) => ({ id: String(a.id) }));
 }
-
-/** months left until the keys, for the instalment plan */
-const MONTHS: Record<string, number> = { "Q4 2026": 0, "Q2 2027": 6, "Q4 2027": 12 };
 
 const metaOf = (a: Apartment) => ({
   title: `${titleOf(a)}, ${money(a.price)}, House ${a.house}`,
@@ -42,6 +39,13 @@ export async function generateMetadata({ params }: PageProps<"/apartments/[id]">
 
 const outdoorOf = (a: Apartment) => ["Terrace", "Balcony", "Loggia"].filter((x) => (a.features as string[]).includes(x)).join(" and ").toLowerCase();
 
+/** a sum a month; on the narrowest phones the words go under the figure */
+const Monthly = ({ sum }: { sum: number }) => (
+  <>
+    {money(sum)} <span className="max-[360px]:block">a month</span>
+  </>
+);
+
 export default async function HomePage({ params }: PageProps<"/apartments/[id]">) {
   const a = getApartment(Number((await params).id));
   if (!a) notFound();
@@ -53,7 +57,7 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
   const outdoor = outdoorOf(a);
   const context = `${nameOf(a)}, ${titleOf(a)}, ${money(a.price)}`;
   const similar = similarTo(a, 3);
-  const months = MONTHS[a.keys];
+  const months = monthsToKeys(a.keys);
   const path = crumbs({ href: "/apartments", label: "Homes" }, { href: `/floor-plans/${type.slug}`, label: type.plural }, { label: nameOf(a) });
   const meta = metaOf(a);
 
@@ -92,7 +96,9 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
           {/* what it is and what it costs */}
           <div className="contents lg:sticky lg:top-28 lg:order-2 lg:block lg:self-start">
             <div className="order-1">
-              <h1 className="t-h2 !text-[clamp(32px,3.2vw,46px)]">{titleOf(a)}</h1>
+              <h1 className="t-h2 !text-[clamp(32px,3.2vw,46px)]">
+                <span className="whitespace-nowrap">{typeOf(a)},</span> <span className="whitespace-nowrap">{a.area} m²</span>
+              </h1>
               <p className="mt-3">
                 {nameOf(a)} in{" "}
                 <Link href={`/houses/${a.house}`} className="link">
@@ -201,7 +207,9 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
                 </Link>
               </th>
               <td className="n">{money(a.price * 0.15)}</td>
-              <td className="n max-md:!pr-0">{money(mortgageFrom(a.price))} a month</td>
+              <td className="n max-md:!pr-0">
+                <Monthly sum={mortgageFrom(a.price)} />
+              </td>
               <td className="max-md:hidden md:!pl-10">15% deposit, 30 years at 3% a year on the family programme</td>
             </tr>
             <tr>
@@ -213,7 +221,9 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
               {months ? (
                 <>
                   <td className="n">{money(a.price * 0.2)}</td>
-                  <td className="n max-md:!pr-0">{money(monthlyPayment(a.price * 0.8, 0, months / 12))} a month</td>
+                  <td className="n max-md:!pr-0">
+                    <Monthly sum={monthlyPayment(a.price * 0.8, 0, months / 12)} />
+                  </td>
                   <td className="max-md:hidden md:!pl-10">
                     No interest, {months} equal payments until the keys in {a.keys}
                   </td>
@@ -222,7 +232,7 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
                 <>
                   <td className="n">{money(a.price * 0.2)}</td>
                   <td className="n max-md:!pr-0">The rest</td>
-                  <td className="max-md:hidden md:!pl-10">The keys are due this quarter, so there is little time left to spread payments</td>
+                  <td className="max-md:hidden md:!pl-10">The keys are due in {a.keys}, so there is little time left to spread payments</td>
                 </>
               )}
             </tr>
@@ -259,7 +269,7 @@ export default async function HomePage({ params }: PageProps<"/apartments/[id]">
         </section>
       )}
 
-      <VisitBand title={`See ${nameOf(a).toLowerCase()} in person`} text={`We show you the show flats, the courtyard and House ${a.house}. It takes about 40 minutes and commits you to nothing.`} context={context} />
+      <VisitBand title={`See home\u00a0${a.id} in person`} text={`We show you the show flats, the courtyard and House ${a.house}. It takes about 40 minutes and commits you to nothing.`} context={context} />
 
       <JsonLd data={pageGraph({ ...meta, type: "RealEstateListing", name: meta.title, crumbs: path, main: ID.home(a.id), props: { offers: offerOf(a) }, extra: [homeNode(a)] })} />
     </>

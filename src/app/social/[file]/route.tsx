@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { APARTMENTS, ONE_OF_EACH, byHouse, getApartment, getHouse, type Apartment } from "@/lib/apartments";
-import { HOUSE_W, ROOF, ROW, houseHeight, houseMarkup, litMarkup } from "@/lib/facade";
+import { HOUSE_W, ROOF, ROW, houseHeight, houseMarkup, litMarkup, rowScene } from "@/lib/facade";
 import { PLANS, planFrame, planSvg } from "@/lib/plans";
-import { LAKE, buildingScene, lakeScene, rowScene } from "@/lib/scenes";
+import { LAKE, buildingScene, lakeScene } from "@/lib/scenes";
 import { site } from "@/lib/site";
 import { CARDS, SOCIAL_SIZE, type Card } from "@/lib/social";
 
@@ -13,6 +13,7 @@ export function generateStaticParams() {
   return Object.keys(CARDS).map((key) => ({ file: `${key}.png` }));
 }
 
+// The font files carry no kerning: the renderer uses it to draw a word but not to measure it, which leaves wide gaps between words.
 const font = (file: string) => readFile(join(process.cwd(), "src/fonts/static", file));
 const [besley, cabin, cabinBold] = await Promise.all([font("besley-500.ttf"), font("cabin-400.ttf"), font("cabin-600.ttf")]);
 
@@ -56,7 +57,13 @@ function Text({ card, size, width }: { card: Card; size: number; width: number }
         <Mark />
         {site.name}
       </div>
-      <div style={{ display: "flex", fontFamily: "Besley", fontSize: size, lineHeight: 1.06, letterSpacing: "-0.022em", marginTop: 40 }}>{card.title}</div>
+      <div style={{ display: "flex", flexDirection: "column", fontFamily: "Besley", fontSize: size, lineHeight: 1.06, letterSpacing: "-0.022em", marginTop: 40 }}>
+        {card.title.split("\n").map((line) => (
+          <div key={line} style={{ display: "flex", textWrap: "balance" }}>
+            {line}
+          </div>
+        ))}
+      </div>
       <div style={{ display: "flex", fontFamily: "Cabin", fontSize: 34, lineHeight: 1.35, marginTop: 20 }}>{card.text}</div>
     </div>
   );
@@ -66,7 +73,8 @@ function Picture({ card }: { card: Card }) {
   const { art } = card;
   // the houses by the lake stand on the right, so the text keeps to the left of them
   const width = art.kind === "lake" ? 620 : W - 128;
-  const size = card.title.length > (art.kind === "lake" ? 30 : 44) ? 56 : card.title.length > 30 ? 64 : 84;
+  // a title that needs two lines is set smaller, so that the text under it stays above the roofs
+  const size = card.title.length > 24 ? 56 : 84;
   if (art.kind === "row" || art.kind === "building" || art.kind === "lake") {
     let b;
     if (art.kind === "lake") b = band(lakeScene(), { x: 0, y: LAKE.top, w: LAKE.width, h: (LAKE.width * H) / W });
@@ -112,8 +120,9 @@ function Picture({ card }: { card: Card }) {
   const w = Math.round(f.w * k);
   return (
     <div style={{ display: "flex", width: W, height: H, background: DUSK, color: INK }}>
-      <div style={{ display: "flex", padding: "52px 40px 52px 64px", width: 600 }}>
-        <Text card={card} size={72} width={496} />
+      <div style={{ display: "flex", padding: "52px 16px 52px 64px", width: 600 }}>
+        {/* the kind of home, and its area on a line of its own */}
+        <Text card={{ ...card, title: card.title.replace(", ", ",\n") }} size={64} width={520} />
       </div>
       <div style={{ display: "flex", width: 600, height: H, background: "#fff", alignItems: "center", justifyContent: "center" }}>
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}

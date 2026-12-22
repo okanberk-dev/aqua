@@ -7,6 +7,7 @@ import { crumbs } from "@/components/page/PageIntro";
 import { VisitBand } from "@/components/page/VisitBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { keep } from "@/components/ui/keep";
 import { POSTS, anchor, getPost, readTime, wordsOf, type Block, type Post } from "@/lib/content/journal";
 import { cx, date } from "@/lib/format";
 import { article, faqPage, pageGraph } from "@/lib/schema";
@@ -33,10 +34,10 @@ function Item({ text }: { text: string }) {
         {m[1]}
         {m[2]}
       </strong>{" "}
-      {m[3]}
+      {keep(m[3])}
     </>
   ) : (
-    text
+    keep(text)
   );
 }
 
@@ -105,9 +106,9 @@ function Body({ block: b }: { block: Block }) {
       );
     }
     case "tip":
-      return <p className="border-l-[3px] border-lake bg-mist px-6 py-5">{b.text}</p>;
+      return <p className="border-l-[3px] border-lake bg-mist px-6 py-5">{keep(b.text)}</p>;
     default:
-      return <p>{b.text}</p>;
+      return <p>{keep(b.text)}</p>;
   }
 }
 
@@ -124,7 +125,7 @@ export default async function PostPage({ params }: PageProps<"/journal/[slug]">)
         <header className="wrap pb-10 pt-5 md:pb-14 md:pt-7">
           <Breadcrumbs items={path} />
           <div className="mt-7 grid gap-x-12 gap-y-6 md:mt-12 lg:grid-cols-12">
-            <h1 className="t-h1 lg:col-span-10">{p.title}</h1>
+            <h1 className="t-h1 lg:col-span-10">{keep(p.title)}</h1>
             <p className="text-lake-soft lg:col-span-12">
               By {site.developer.name}. Published <time dateTime={p.date}>{date(p.date)}</time>
               {p.updated && (
@@ -136,7 +137,7 @@ export default async function PostPage({ params }: PageProps<"/journal/[slug]">)
             </p>
           </div>
         </header>
-        <PostArt slug={p.slug} className="h-[clamp(220px,32vw,560px)] w-full" />
+        <PostArt slug={p.slug} eager className="h-[clamp(220px,32vw,560px)] w-full" />
 
         <div className="wrap grid gap-x-12 gap-y-12 py-12 md:py-20 lg:grid-cols-12">
           <nav aria-label="In this guide" className="lg:order-2 lg:col-span-3 lg:col-start-10">
@@ -155,7 +156,7 @@ export default async function PostPage({ params }: PageProps<"/journal/[slug]">)
           </nav>
           <div className="min-w-0 lg:order-1 lg:col-span-8">
             <p data-answer className="t-fig max-w-[36em] text-[clamp(20px,1.7vw,25px)] !leading-[1.45]">
-              {p.lead}
+              {keep(p.lead)}
             </p>
             <div className="prose mt-10 max-w-[68ch] text-[18px] leading-[1.65]">
               {p.body.map((b, i) => (

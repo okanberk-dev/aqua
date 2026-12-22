@@ -5,21 +5,31 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { PlanImage } from "@/components/plan/PlanImage";
 import { APARTMENTS, FROM_THE_LAKE, ROOM_TYPES, getHouse, maxPrice, minPrice, nameOf, titleOf, type Apartment } from "@/lib/apartments";
-import { LANDSCAPE, ROW, TREES, houseMarkup, houseX } from "@/lib/facade";
+import { ROW, houseX, rowScene, windowLink, windowOf } from "@/lib/facade";
 import { cx, money, plural } from "@/lib/format";
-import { Window } from "./Window";
 
 const HOUSES = FROM_THE_LAKE.map((id, i) => ({
   ...getHouse(id)!,
   x: houseX(i),
   homes: APARTMENTS.filter((a) => a.house === id),
 }));
-/** a scattered but fixed order in which the lights come on */
-const order = (a: Apartment) => (APARTMENTS.indexOf(a) * 37) % APARTMENTS.length;
+/**
+ * The drawing is one piece of markup: 125 windows as React elements would keep a phone busy when the
+ * page starts. The lights come on in a scattered but fixed order.
+ */
+const SCENE = { __html: rowScene(APARTMENTS, (a) => windowLink(a, (APARTMENTS.indexOf(a) * 37) % APARTMENTS.length)) };
+const homeOf = (link: Element) => APARTMENTS.find((a) => a.id === Number(link.getAttribute("data-id")));
 
 const STEP = 5000;
 const LOW = Math.ceil(minPrice / STEP) * STEP;
 const HIGH = Math.ceil(maxPrice / STEP) * STEP;
+
+/** the white line around the window whose card is open */
+function Frame({ a }: { a: Apartment }) {
+  const w = windowOf(a);
+  const x = HOUSES.find((h) => h.id === a.house)!.x;
+  return <rect x={x + w.x - 1.5} y={ROW.ground + w.y - 1.5} width={w.w + 3} height={w.h + 3} fill="none" stroke="#fff" strokeWidth={1.5} pointerEvents="none" />;
+}
 
 type Tip = { a: Apartment; x: number; y: number; below: boolean; touch: boolean };
 
@@ -43,6 +53,11 @@ export function Elevation() {
   const matches = useMemo(() => APARTMENTS.filter(on), [on]);
   const filtered = rooms !== null || budget < HIGH;
 
+  // The windows are not React elements, so the filter turns them off directly.
+  useEffect(() => {
+    svg.current?.querySelectorAll("a[data-id]").forEach((link) => link.toggleAttribute("data-off", !on(homeOf(link)!)));
+  }, [on]);
+
   // On phones the row is a strip that starts with the lake: open it on the first house, in line with the text.
   useEffect(() => {
     const el = strip.current;
@@ -64,7 +79,8 @@ export function Elevation() {
         el.dataset.lights = "on";
         io.disconnect();
       },
-      { threshold: 0.35 },
+      // measured from the bottom of the screen: on phones the drawing is five screens wide, so a share of it would never be in view
+      { rootMargin: "0px 0px -35% 0px" },
     );
     io.observe(el);
     return () => {
@@ -77,8 +93,7 @@ export function Elevation() {
     const link = (target as Element | null)?.closest?.("a[data-id]");
     const box = frame.current?.getBoundingClientRect();
     if (!link || !box) return setTip(null);
-    const a = APARTMENTS.find((x) => x.id === Number(link.getAttribute("data-id")));
-    if (!a) return;
+    const a = homeOf(link)!;
     const r = link.getBoundingClientRect();
     const half = Math.min(150, box.width / 2 - 8);
     const x = Math.min(box.width - half - 8, Math.max(half + 8, r.left - box.left + r.width / 2));
@@ -148,16 +163,8 @@ export function Elevation() {
               onPointerLeave={(e) => e.pointerType === "mouse" && setTip(null)}
               onClick={onClick}
             >
-              <g dangerouslySetInnerHTML={{ __html: LANDSCAPE }} />
-              {HOUSES.map((h) => (
-                <g key={h.id} transform={`translate(${h.x} ${ROW.ground})`}>
-                  <g dangerouslySetInnerHTML={{ __html: houseMarkup(h.id, h.floors) }} />
-                  {h.homes.map((a) => (
-                    <Window key={a.id} a={a} i={order(a)} off={!on(a)} active={tip?.a.id === a.id} />
-                  ))}
-                </g>
-              ))}
-              <g dangerouslySetInnerHTML={{ __html: TREES }} />
+              <g dangerouslySetInnerHTML={SCENE} />
+              {tip && <Frame a={tip.a} />}
             </svg>
 
             <div className="relative">

@@ -6,7 +6,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     qualities: [75],
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF files are a quarter smaller but take seven times as long to make, and on a small
+    // server the first visitor of every size would wait for seconds
+    formats: ["image/webp"],
     // file names contain a hash of the picture, so a resized copy never goes stale
     minimumCacheTTL: 60 * 60 * 24 * 31,
   },

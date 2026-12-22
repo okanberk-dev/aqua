@@ -1,4 +1,4 @@
-import { minPrice, mortgageFrom } from "@/lib/apartments";
+import { APARTMENTS, HOUSES, minPrice, monthsToKeys, mortgageFrom } from "@/lib/apartments";
 import { money, monthlyPayment } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -30,8 +30,9 @@ export type Method = {
 };
 
 const installmentFirst = Math.round(minPrice * 0.2);
-/** 12 payments: the last argument is in years */
-const installmentMonthly = monthlyPayment(minPrice * 0.8, 0, 1);
+/** for the lowest-priced home, until its keys */
+const installmentMonths = monthsToKeys(APARTMENTS.find((a) => a.price === minPrice)!.keys);
+const installmentMonthly = monthlyPayment(minPrice * 0.8, 0, installmentMonths / 12);
 
 export const METHODS: Method[] = [
   {
@@ -78,7 +79,7 @@ export const METHODS: Method[] = [
     title: "Paying in instalments, without interest",
     metaTitle: "Interest-free instalments until the keys",
     description: "Pay 20% of the price now and the rest in equal monthly parts until your house is finished. No interest and no bank. How it works, with an example.",
-    summary: `With the instalment plan you pay at least 20% of the price when you sign and the rest in equal monthly parts until your house is finished. There is no interest and no bank involved. For the lowest-priced home that is a first payment of ${money(installmentFirst)} and about ${money(installmentMonthly)} a month over 12 months.`,
+    summary: `With the instalment plan you pay at least 20% of the price when you sign and the rest in equal monthly parts until your house is finished. There is no interest and no bank involved. For the lowest-priced home that is a first payment of ${money(installmentFirst)} and about ${money(installmentMonthly)} a month over ${installmentMonths} months.`,
     facts: [
       ["Interest", "0%"],
       ["First payment", "at least 20%"],
@@ -92,7 +93,7 @@ export const METHODS: Method[] = [
       { title: "Finish before the keys", text: "The last payment is due before the handover." },
     ],
     goodFor: ["You can pay the full price within two years", "You are waiting for money from a sale or a bonus", "You would rather not deal with a bank"],
-    notFor: ["Houses 1 and 2: their keys are due now, so there is little time left to spread payments", "You need a term longer than 24 months"],
+    notFor: [`Houses 1 and 2: their keys are due in ${HOUSES[0].keys}, so there is little time left to spread payments`, "You need a term longer than 24 months"],
     conditions: [
       "The price is fixed on the day you sign.",
       "You can pay the rest early at any time.",

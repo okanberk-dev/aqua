@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LeadButton } from "@/components/forms/LeadProvider";
+import { keep } from "@/components/ui/keep";
 import type { LeadKind } from "@/lib/leads";
 import { site } from "@/lib/site";
 
@@ -21,8 +22,8 @@ export function VisitBand({
     <section className="bg-mist">
       <div className="wrap grid gap-x-12 gap-y-10 py-16 md:py-24 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <h2 className="t-h2 max-w-[20ch]">{title}</h2>
-          <p className="t-lead mt-4 max-w-[54ch]">{text}</p>
+          <h2 className="t-h2 max-w-[20ch]">{keep(title)}</h2>
+          <p className="t-lead mt-4 max-w-[54ch]">{keep(text)}</p>
           <LeadButton kind={kind} context={context} className="btn btn-solid mt-8">
             {button}
           </LeadButton>

@@ -3,12 +3,15 @@ import type { Layout } from "@/lib/apartments";
 import { cx } from "@/lib/format";
 import { PlanImage } from "./PlanImage";
 
-/** from this width the names of the rooms fit into the drawing; below it only their areas are shown */
-const NAMES_FROM: Record<number, string> = {
-  0: "@min-[200px]:inline",
-  2: "@min-[420px]:inline",
-  3: "@min-[520px]:inline",
-  4: "@min-[660px]:inline",
+/** widths of the drawing from which the name of a room fits next to the furniture; below it only the area is shown */
+const NAME_FROM = {
+  240: "@min-[240px]:inline",
+  440: "@min-[440px]:inline",
+  520: "@min-[520px]:inline",
+  580: "@min-[580px]:inline",
+  660: "@min-[660px]:inline",
+  740: "@min-[740px]:inline",
+  820: "@min-[820px]:inline",
 };
 
 /** A large plan with the name and area of every room written into it. The same facts are in RoomTable. */
@@ -16,20 +19,21 @@ export function PlanWithRooms({ layout, area, alt, className }: { layout: Layout
   const spec = PLANS[layout.key];
   const f = planFrame(spec);
   const areas = roomAreas(spec, area, false);
+  const namesFrom = spec.w < 500 ? 240 : 440;
   return (
     <div className={cx("@container", className)}>
       <div className="relative">
         <PlanImage layout={layout} alt={alt} eager className="block h-auto w-full" />
         <div aria-hidden>
           {spec.rooms.map((r, i) => {
-            const [x, y] = r.label ?? [r.at[0] + r.at[2] / 2, r.at[1] + r.at[3] / 2];
+            const [x, y] = r.label;
             return (
               <span
                 key={r.name}
-                className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-white/85 px-1 text-center text-[15px] leading-[1.25]"
+                className={cx("absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap px-1 text-center text-[15px] leading-[1.25]", r.kind === "out" && "bg-white/85")}
                 style={{ left: `${((x - f.x) / f.w) * 100}%`, top: `${((y - f.y) / f.h) * 100}%` }}
               >
-                <span className={cx("hidden font-semibold", NAMES_FROM[layout.rooms])}>
+                <span className={cx("hidden font-semibold", NAME_FROM[r.nameFrom ?? namesFrom])}>
                   {r.name}
                   <br />
                 </span>

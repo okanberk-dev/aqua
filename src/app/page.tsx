@@ -13,7 +13,7 @@ import { BuildRow } from "@/components/progress/BuildRow";
 import { MonthlyCosts } from "@/components/purchase/MonthlyCosts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { COURTYARD, SitePlan, TextColumns } from "@/components/site/SitePlan";
-import { APARTMENTS, FINISH, maxPrice, minPrice } from "@/lib/apartments";
+import { APARTMENTS, FINISH, HOUSES, maxPrice, minPrice } from "@/lib/apartments";
 import { HOME_FAQ } from "@/lib/content/faq";
 import { money } from "@/lib/format";
 import { ID, offersOf, pageGraph, residence } from "@/lib/schema";
@@ -118,7 +118,7 @@ export default function Home() {
         <SectionHead
           id="progress"
           title="How far each house has come"
-          text="The drawing is filled up to the share of the work that is done. The keys for Houses 1 and 2 are due this quarter."
+          text={`The drawing is filled up to the share of the work that is done. The keys for Houses 1 and 2 are due in ${HOUSES[0].keys}.`}
           action={
             <Link href="/progress" className="btn btn-line">
               Reports and dates

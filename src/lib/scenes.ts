@@ -1,31 +1,19 @@
 /**
  * Scenes put together from the houses in lib/facade.ts. Like the houses they are SVG strings,
- * so a page and its social image show the same drawing.
+ * so a page and its social image show the same drawing. Pages use them as pictures from /scenes/*.svg.
  */
-import { FROM_THE_LAKE, HOUSE_PROGRESS, byHouse, getHouse, type Apartment } from "./apartments";
-import { HOUSE_W, LANDSCAPE, ROOF, ROW, TREES, houseHeight, houseMarkup, houseOutline, houseX, litMarkup } from "./facade";
+import { HOUSES, HOUSE_PROGRESS, byHouse, getHouse } from "./apartments";
+import { HOUSE_W, ROOF, ROW, houseHeight, houseMarkup, houseOutline, inRow, litMarkup, rowScene } from "./facade";
 
-const inRow = (draw: (id: string, floors: number) => string) =>
-  LANDSCAPE + FROM_THE_LAKE.map((id, i) => `<g transform="translate(${houseX(i)} ${ROW.ground})">${draw(id, getHouse(id)!.floors)}</g>`).join("") + TREES;
+/** a house as far as it is built; the rest is an outline */
+const houseSoFar = (id: string, floors: number, line: string) => {
+  const done = HOUSE_PROGRESS[id];
+  const built = ((houseHeight(floors) + (done > 95 ? ROOF : 0)) * done) / 100;
+  return `${houseOutline(floors, line)}<clipPath id="so-far-${id}"><path d="M-3 0h${HOUSE_W + 18}v-${built}H-3z"/></clipPath><g clip-path="url(#so-far-${id})">${houseMarkup(id, floors)}</g>`;
+};
 
-/** the six houses in a row; homes that are not in `lit` stay dark */
-export const rowScene = (lit: Apartment[]) =>
-  inRow(
-    (id, floors) =>
-      houseMarkup(id, floors) +
-      lit
-        .filter((a) => a.house === id)
-        .map(litMarkup)
-        .join(""),
-  );
-
-/** the same row, as far as each house is built */
-export const buildingScene = () =>
-  inRow((id, floors) => {
-    const done = HOUSE_PROGRESS[id];
-    const built = ((houseHeight(floors) + (done > 95 ? ROOF : 0)) * done) / 100;
-    return `${houseOutline(floors, "#4a666c")}<clipPath id="built-so-far-${id}"><path d="M-3 0h${HOUSE_W + 18}v-${built}H-3z"/></clipPath><g clip-path="url(#built-so-far-${id})">${houseMarkup(id, floors)}</g>`;
-  });
+/** the row as far as each house is built */
+export const buildingScene = () => inRow((id, floors) => houseSoFar(id, floors, "#4a666c"));
 
 /** where the shore is, and how far the scene reaches up and down */
 export const LAKE = { width: 1600, top: -140, shore: 436, bottom: 800 };
@@ -79,4 +67,19 @@ export const lakeScene = () => {
     `<path d="${WAVES}" stroke="#C6DEDC" stroke-width="3" stroke-linecap="round"/>` +
     `<g transform="translate(490 566)"><path d="M-74-6l16 26H60L82-6z" fill="#0C2A30"/><path d="M4-14v-190L88-14z" fill="#F7E9E2"/><path d="M-6-14v-156L-62-14z" fill="#EED7CC"/><path d="M-86 32h190M-40 46h110" stroke="#C6DEDC" stroke-width="3" stroke-linecap="round"/></g>`
   );
+};
+
+type Scene = { x: number; y: number; w: number; h: number; draw: () => string };
+const TALLEST = Math.max(...HOUSES.map((h) => houseHeight(h.floors))) + ROOF;
+
+export type SceneName = "row" | "lake" | "building" | `house-${string}`;
+
+/** the pictures under /scenes; the box is the part of the drawing that is shown */
+export const SCENES: Record<SceneName, Scene> = {
+  row: { x: 0, y: ROW.top, w: ROW.width, h: ROW.ground - ROW.top, draw: () => rowScene([]) },
+  lake: { x: 0, y: 130, w: LAKE.width, h: 560, draw: lakeScene },
+  // from House 5 to House 1, so that no house is cut in half on the left
+  building: { x: 364, y: 22, w: 1076, h: ROW.ground - 22, draw: buildingScene },
+  // one house each, all of them at one scale
+  ...Object.fromEntries(HOUSES.map((h) => [`house-${h.id}`, { x: -3, y: -TALLEST, w: HOUSE_W + 17, h: TALLEST, draw: () => houseSoFar(h.id, h.floors, "#6b858a") }])),
 };

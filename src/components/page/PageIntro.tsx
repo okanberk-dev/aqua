@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
+import { keep } from "@/components/ui/keep";
 import { date } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -23,11 +24,11 @@ export function PageIntro({ path, title, lead, updated, children }: { path: Crum
     <header className="wrap pb-12 pt-5 md:pb-16 md:pt-7">
       <Breadcrumbs items={path} />
       <div className="mt-7 grid gap-x-12 gap-y-6 md:mt-12 lg:grid-cols-12 lg:items-end">
-        <h1 className="t-h1 lg:col-span-7">{title}</h1>
+        <h1 className="t-h1 lg:col-span-7">{keep(title)}</h1>
         {lead && (
           <div className="lg:col-span-5">
             <p data-answer className="t-lead max-w-[62ch]">
-              {lead}
+              {keep(lead)}
             </p>
             {updated && <Updated on={typeof updated === "string" ? updated : undefined} className="t-small mt-4 text-lake-soft" />}
           </div>

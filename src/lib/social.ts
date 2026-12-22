@@ -51,7 +51,7 @@ export const CARDS: Record<string, Card> = {
   prices: row("Price list", `All ${APARTMENTS.length} homes with area, floor and price`),
   "floor-plans": scene("plans", "Floor plans", "Nine plans at one scale, from studios to 3-bedroom flats"),
   genplan: row("Site plan", "Six houses, three stages, one car-free courtyard"),
-  location: scene("lake", "Location", "Nine minutes on foot to Blue Lake, 15 by train into town"),
+  location: scene("lake", "Location", "Nine minutes on foot to Blue Lake, 15\u00a0by\u00a0train into town"),
   purchase: row("Ways to pay", "Mortgage from 3%, instalments without interest, trade-in"),
   progress: scene("building", "Building progress", "What is built, and when each house gets its keys"),
   about: row("About the developer", `${site.developer.name}, building since ${site.developer.founded}`),
@@ -76,7 +76,7 @@ export const CARDS: Record<string, Card> = {
         `house-${h.id}`,
         {
           title: `House ${h.id}`,
-          text: `${h.floors} floors, ${s.count} homes for sale from ${money(s.minPrice)}, keys ${h.keys}`,
+          text: `${h.floors} floors, ${s.count} homes for sale from ${money(s.minPrice)}, keys\u00a0${h.keys.replace(" ", "\u00a0")}`,
           art: { kind: "house", id: h.id },
           alt: `Drawing of House ${h.id} with ${h.floors} floors; the lit windows are its ${s.count} homes for sale.`,
         },

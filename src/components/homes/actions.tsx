@@ -15,7 +15,7 @@ function Action({ icon, text, on, label, onClick, className }: { icon: ReactNode
       aria-label={label ? undefined : text}
       title={label ? undefined : text}
       onClick={onClick}
-      className={cx(label ? "inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-[1.5px] underline-offset-[0.24em] hover:decoration-[3px]" : cx("btn-icon", on && "!bg-lamp"), className)}
+      className={cx(label ? "inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-[1.5px] underline-offset-[0.24em] hover:decoration-[3px]" : "btn-icon", className)}
     >
       {icon}
       {label && text}

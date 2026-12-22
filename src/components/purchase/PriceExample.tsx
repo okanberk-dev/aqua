@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PlanImage } from "@/components/plan/PlanImage";
-import { APARTMENTS, mortgageFrom, nameOf, titleOf, type Apartment } from "@/lib/apartments";
+import { APARTMENTS, monthsToKeys, mortgageFrom, nameOf, titleOf, type Apartment } from "@/lib/apartments";
 import type { Method } from "@/lib/content/purchase";
 import { cx, money, monthlyPayment } from "@/lib/format";
 
@@ -27,19 +27,20 @@ const EXAMPLES: Partial<Record<Method["slug"], () => Example>> = {
       first: home.price * 0.15,
       firstText: "you pay now",
       restText: "comes from the bank",
-      result: `About ${money(mortgageFrom(home.price))} a month`,
+      result: `About ${money(mortgageFrom(home.price))} a\u00a0month`,
       note: "15% deposit, then 30 years at 3% a year on the family programme.",
     };
   },
   installment: () => {
     const home = cheapest(APARTMENTS);
+    const months = monthsToKeys(home.keys);
     return {
       home,
       first: home.price * 0.2,
       firstText: "you pay now",
-      restText: "in 12 equal parts",
-      parts: 12,
-      result: `${money(monthlyPayment(home.price * 0.8, 0, 1))} a month for a year`,
+      restText: `in ${months} equal parts`,
+      parts: months,
+      result: `${money(monthlyPayment(home.price * 0.8, 0, months / 12))} a\u00a0month for ${months}\u00a0months`,
       note: `20% first, no interest, and the last payment is due before the keys in ${home.keys}.`,
     };
   },
@@ -51,7 +52,7 @@ const EXAMPLES: Partial<Record<Method["slug"], () => Example>> = {
       first: own,
       firstText: "your home sells for",
       restText: "is left to pay",
-      result: `About ${money(monthlyPayment(home.price - own, 3, 30))} a month for the rest`,
+      result: `About ${money(monthlyPayment(home.price - own, 3, 30))} a\u00a0month for the rest`,
       note: `If you put the difference on a 30-year mortgage at 3% a year. ${money(own)} is only an example; an agent values your home within 2 days.`,
     };
   },

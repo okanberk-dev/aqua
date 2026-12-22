@@ -1,8 +1,10 @@
 # AQUA Residence — web sitesi
 
-Tasarım kitinden üretilmiş Next.js 16 sitesi (App Router, React 19, TypeScript, Tailwind v4). Tüm sayfalar build sırasında statik üretilir.
+Next.js 16 sitesi (App Router, React 19, TypeScript, Tailwind v4). Tüm sayfalar build sırasında statik üretilir. Site dili İngilizcedir (en-GB). Görünümün kuralları ve gerekçesi: [`docs/TASARIM.md`](docs/TASARIM.md).
 
 > **Önemli:** Proje, konum (Blue Lake, Larkmere), şirket, telefon, e-posta, fiyatlar ve daire listesi **kurgusaldır**. Yayına almadan önce aşağıdaki dosyalardan gerçek verilerle değiştirin.
+>
+> **Formlar henüz hiçbir yere gitmiyor.** Ziyaretçi onay mesajı görür, ama `src/lib/leads.ts` içindeki `submitLead()` talebi yalnız konsola yazar. Gerçek ziyaretçi gelmeden önce CRM, e-posta ya da webhook buraya bağlanmalı.
 
 ## Çalıştırma
 
@@ -10,53 +12,74 @@ Tasarım kitinden üretilmiş Next.js 16 sitesi (App Router, React 19, TypeScrip
 npm install      # ilk sefer
 npm run dev      # http://localhost:3000
 npm run build && npm start   # üretim modu
+npx tsc --noEmit && npm run lint   # göndermeden önce
 ```
 
-Yayında alan adını `NEXT_PUBLIC_SITE_URL` ortam değişkenine yazın (örnek `.env.example`). Canonical, sitemap, robots, JSON-LD ve llms.txt bu adresi kullanır.
+Yayında alan adını `NEXT_PUBLIC_SITE_URL` ortam değişkenine yazın (örnek `.env.example`). Canonical, sitemap, robots, yapılandırılmış veri, paylaşım görselleri ve llms.txt bu adresi kullanır. Değer build sırasında okunur; **alan adı değişince yeniden build gerekir.**
 
 ## Sayfalar
 
 | Yol | İçerik |
 | --- | --- |
-| `/` | Ana sayfa: hero, proje hedefi, genel plan, kat planları, altyapı haritası, inşaat süreci, SSS, iletişim |
-| `/apartments` | Daire kataloğu: filtreler, sıralama, filtreler URL'ye yazılır (paylaşılabilir) |
-| `/apartments/[id]` | Daire detayı: özet, plan sekmeleri, favori / karşılaştır / paylaş, benzer daireler (125 sayfa) |
+| `/` | Ana sayfa: karşılama, altı evin çizimi (yanan her pencere satılık bir daire), genel plan, kat planları, yürüme mesafeleri, inşaat, aylık maliyet, sorular |
+| `/apartments` | Daire kataloğu: süzgeç ve sıralama adrese yazılır, liste paylaşılabilir |
+| `/apartments/[id]` | Daire: ölçekli plan, odalar, evdeki yeri, ödeme örnekleri, benzer daireler (125 sayfa) |
+| `/prices` | 125 dairenin fiyat listesi, `/prices.csv` olarak da iner |
 | `/floor-plans`, `/floor-plans/[type]` | Kat planları ve oda tipine göre sayfalar: stüdyo, 1, 2, 3 yatak odalı |
-| `/genplan`, `/houses/[id]` | Genel plan, etaplar ve 6 binanın her biri için sayfa |
-| `/location` | Konum: harita, ulaşım süreleri, çevredeki yerler, adres |
-| `/purchase`, `/purchase/[method]` | Satın alma yolları + hesaplayıcı; mortgage, taksit, takas, uzaktan alım, peşin ödeme sayfaları |
-| `/progress` | İnşaat ilerlemesi: bina bazında yüzde, kilometre taşları, çeyreklik foto raporlar |
-| `/about`, `/documents`, `/contacts` | Geliştirici, dokümanlar (talep üzerine), ofisler |
-| `/faq` | Sık sorulan sorular (gruplu) |
-| `/journal`, `/journal/[slug]` | Blog / rehber yazıları |
-| `/favorites`, `/compare` | Favoriler ve 4 daireye kadar karşılaştırma (tarayıcıda saklanır, arama motorlarına kapalı) |
+| `/genplan`, `/houses/[id]` | Genel plan, etaplar ve altı evin her biri |
+| `/location` | Konum: harita, ulaşım süreleri, çevredeki yerler |
+| `/purchase`, `/purchase/[method]` | Ödeme yolları ve hesaplayıcı; mortgage, taksit, takas, uzaktan alım, peşin ödeme |
+| `/progress` | İnşaat: ev bazında yüzde, kilometre taşları, çeyreklik raporlar |
+| `/about`, `/documents`, `/contacts` | Geliştirici, belgeler (talep üzerine), ofisler |
+| `/faq` | Sorular ve yanıtlar |
+| `/journal`, `/journal/[slug]` | Rehber yazıları |
+| `/favorites`, `/compare` | Kaydedilenler ve dört daireye kadar karşılaştırma (tarayıcıda saklanır, `noindex`) |
 | `/privacy` | Gizlilik bildirimi |
 
-## SEO ve GEO (yapay zekâ aramaları)
+## SEO, GEO ve AEO
 
-- Her sayfada başlık, açıklama, canonical, Open Graph / Twitter kartı. Eksik yoksa `src/lib/seo.ts`.
-- **Yapılandırılmış veri (JSON-LD):** Organization, WebSite, ApartmentComplex, Residence (binalar), Apartment + RealEstateListing + Offer (daireler), BreadcrumbList, FAQPage, HowTo, BlogPosting, RealEstateAgent (ofisler). Hepsi `src/lib/schema.ts`.
-- **`/llms.txt` ve `/llms-full.txt`:** ChatGPT, Claude, Perplexity gibi asistanlar için sitenin özeti ve tüm bilgiler tek dosyada. Sayfalarla aynı veriden üretilir (`src/lib/llms.ts`).
-- **`robots.txt`:** Arama motorları ve yapay zekâ botları (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) açıkça izinli; favoriler ve karşılaştırma kapalı.
-- **`sitemap.xml`:** 156 adres, `site.updatedAt` tarihiyle.
-- Sayfaların başında alıntılanabilir kısa bir özet paragrafı ve görünür "Updated" tarihi var.
-- Konum meta etiketleri (`geo.region`, `geo.placename`). Gerçek koordinatlar `site.ts` içindeki `location.geo` alanına girilince `geo.position` ve JSON-LD koordinatları da otomatik eklenir.
+**Arama motorları**
+
+- Her sayfanın başlığı (en çok 60 karakter), açıklaması, canonical adresi ve kendi paylaşım görseli vardır: `src/lib/seo.ts`. Görseller sayfayla aynı veriden çizilir: `src/lib/social.ts`, `src/app/social/[file]`.
+- `sitemap.xml`: 157 adres, son değişiklik tarihi ve resimleriyle.
+- Bilinmeyen daire, ev ya da yazı adresi gerçek **404** döner: `src/proxy.ts`. Bu dosya geçerli adresleri veriden okur; yeni bir dinamik yol eklenince oraya da eklenmeli.
+- Güvenlik başlıkları ve resim ayarları: `next.config.ts`.
+
+**Yapılandırılmış veri (JSON-LD)**, hepsi `src/lib/schema.ts`
+
+- Organization, WebSite, ApartmentComplex (proje ve evler), Apartment + RealEstateListing + Offer (daireler), FloorPlan, ItemList, BreadcrumbList, FAQPage, HowTo, BlogPosting, RealEstateAgent (ofisler), Dataset (fiyat listesi).
+- Sayfadaki düğümler `@id` ile birbirine bağlanır; sayfada görünmeyen bilgi veriye yazılmaz.
+
+**Yapay zekâ aramaları ve yanıt motorları**
+
+- `/llms.txt` (özet) ve `/llms-full.txt` (bütün bilgiler): sayfalarla aynı veriden üretilir, `src/lib/llms.ts`.
+- `/prices.csv` ve `/feed.xml`: fiyat listesi ve rehberler makinenin okuyacağı biçimde.
+- `robots.txt`: GPTBot, ClaudeBot, PerplexityBot, Google-Extended ve benzerleri adıyla izinli. Biri kapatılacaksa `src/app/robots.ts`.
+- Her sayfa sorunun kısa yanıtıyla başlar; bu paragraf `data-answer` taşır ve `speakable` olarak işaretlidir.
+
+Gerçek koordinatlar `src/lib/site.ts` içindeki `location.geo` alanına yazılınca meta etiketlere ve yapılandırılmış veriye kendiliğinden eklenir.
 
 ## Nereden düzenlenir
 
-- **Marka, adres, telefon, e-posta, çalışma saatleri, ofisler, menü, footer, güncelleme tarihi:** `src/lib/site.ts`
-- **Daireler, binalar, oda tipleri, bina bilgileri, inşaat yüzdeleri:** `src/lib/apartments.ts` — daireler şu an örnek veriyle üretiliyor; gerçek liste buraya (ya da bir API'ye) bağlanmalı.
+- **Marka, adres, telefon, e-posta, çalışma saatleri, ofisler, menüler, güncelleme tarihi:** `src/lib/site.ts`
+- **Daireler, evler, oda tipleri, inşaat yüzdeleri:** `src/lib/apartments.ts`. Daireler şu an örnek veriyle üretiliyor; gerçek liste buraya (ya da bir API'ye) bağlanmalı.
+- **Kat planları** (santimetre olarak çizim): `src/lib/plans.ts`
+- **Evlerin çizimi ve renkleri:** `src/lib/facade.ts`; sahneler (sıra, göl, inşaat): `src/lib/scenes.ts`
 - **Konum, çevredeki yerler, ulaşım:** `src/lib/content/location.ts`
-- **Satın alma yolları (koşullar, adımlar, SSS):** `src/lib/content/purchase.ts`
-- **SSS:** `src/lib/content/faq.ts`
-- **Blog yazıları:** `src/lib/content/journal.ts`
-- **İnşaat raporları, kilometre taşları, hakkımızda, dokümanlar:** `src/lib/content/project.ts`
-- **Formlar:** `src/lib/leads.ts` — `submitLead()` şimdilik sadece konsola yazıyor; CRM / e-posta / webhook buraya bağlanır.
-- **Bankalar ve faizler:** `src/components/purchase/Calculator.tsx` içindeki `BANKS` (kurgusal).
-- **Renkler, font, tipografi, grid:** `src/app/globals.css` (`@theme` bloğu).
-- **Görseller:** `src/assets/`
+- **Ödeme yolları, bankalar, faizler:** `src/lib/content/purchase.ts`
+- **Sorular:** `src/lib/content/faq.ts`
+- **Rehber yazıları:** `src/lib/content/journal.ts`
+- **İnşaat raporları, kilometre taşları, hakkımızda, belgeler:** `src/lib/content/project.ts`
+- **Formlar:** `src/lib/leads.ts`
+- **Renkler, yazı tipleri, temel öğeler:** `src/app/globals.css`
+- **Fotoğraflar:** `src/assets/photos/`
+
+Fiyatlar ve daire sayıları metinlerde elle yazılmaz, veriden gelir: veri değişince sayfalar, yapılandırılmış veri, paylaşım görselleri ve llms.txt birlikte değişir. İçeriği değiştirdikten sonra `site.updatedAt` tarihini de güncelleyin; taksit süreleri de bu tarihten teslim çeyreğine kadar sayılır.
+
+**Teslim tarihleri** bunun dışındadır: evlerin tarihi `apartments.ts` içindedir, ama bazı cümlelerde de geçer. Bir tarih değişince hepsini bulmak için `grep -rnE "Q[1-4] 20[0-9]{2}" src` çalıştırın.
 
 ## Notlar
 
-- Font: JetBrains Mono (OFL lisansı `public/fonts/OFL-LICENSE.txt`).
-- `prefers-reduced-motion` açıksa animasyonlar kapanır.
+- Yazı tipleri: Besley ve Cabin (SIL OFL 1.1, lisanslar `src/fonts/`).
+- “Hareketi azalt” ayarı açıksa hiçbir şey hareket etmez.
+- Yayından sonra her resmin ilk isteği yavaştır, çünkü o anda küçültülür. Sonrakiler önbellekten gelir.

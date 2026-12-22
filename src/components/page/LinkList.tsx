@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { keep } from "@/components/ui/keep";
 import { cx } from "@/lib/format";
 
 /** Links to related pages with a line about each. */
@@ -8,8 +9,8 @@ export function LinkList({ links, className }: { links: { href: string; title: s
       {links.map((l) => (
         <li key={l.href} className="border-t border-line">
           <Link href={l.href} className="group block h-full py-5">
-            <span className="t-h3 underline decoration-field decoration-[1.5px] underline-offset-[0.24em] group-hover:decoration-lake group-hover:decoration-[3px]">{l.title}</span>
-            {l.text && <span className="mt-2 block max-w-[44ch] text-lake-soft">{l.text}</span>}
+            <span className="t-h3 underline decoration-field decoration-[1.5px] underline-offset-[0.24em] group-hover:decoration-lake group-hover:decoration-[3px]">{keep(l.title)}</span>
+            {l.text && <span className="mt-2 block max-w-[44ch] text-lake-soft">{keep(l.text)}</span>}
           </Link>
         </li>
       ))}

@@ -11,6 +11,7 @@ import { VisitBand } from "@/components/page/VisitBand";
 import { PlanWithRooms } from "@/components/plan/PlanWithRooms";
 import { ScaleBar } from "@/components/plan/ScaleBar";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { keep } from "@/components/ui/keep";
 import { APARTMENTS, HOUSES, ROOM_TYPES, byRooms, getRoomType, layoutsOf, mortgageFrom, statsOf, type Layout, type RoomType } from "@/lib/apartments";
 import type { QA } from "@/lib/content/purchase";
 import { area, money, plural } from "@/lib/format";
@@ -43,7 +44,7 @@ const SIDES: Record<Layout["sides"], string> = { standard: "daylight from one si
 const describe = (l: Layout) => {
   const b = bathroomsOf(PLANS[l.key]);
   return [
-    l.openPlan ? "kitchen open to the living room" : "separate kitchen",
+    l.openPlan ? "a kitchen open to the living room" : "a separate kitchen",
     b.toilets ? "a bathroom and a separate toilet" : b.full > 1 ? `${b.full} bathrooms` : "one bathroom",
     ...(l.outdoor ? [`a ${l.outdoor.toLowerCase()}`] : []),
     SIDES[l.sides],
@@ -131,7 +132,7 @@ export default async function TypePage({ params }: PageProps<"/floor-plans/[type
 
       <section aria-labelledby="questions" className="wrap grid gap-x-12 gap-y-10 border-t border-line py-16 md:py-24 lg:grid-cols-12">
         <h2 id="questions" className="t-h2 lg:col-span-4">
-          {t.plural} in short
+          {keep(`${t.plural} in short`)}
         </h2>
         <div className="lg:col-span-7 lg:col-start-6">
           <FaqList items={faq} open={1} />

@@ -1,7 +1,6 @@
 import type { Apartment, House } from "@/lib/apartments";
-import { BASE, FLOOR, HOUSE_W, ROOF, houseHeight, houseMarkup } from "@/lib/facade";
+import { BASE, FLOOR, HOUSE_W, ROOF, houseHeight, houseMarkup, litMarkup, windowLink } from "@/lib/facade";
 import { cx } from "@/lib/format";
-import { Light, Window } from "./Window";
 
 /**
  * One house. `lit` are the homes whose lights are on. With a `label` it is a picture; without one the
@@ -19,8 +18,7 @@ export function Facade({ house, lit, label, numbered, dark, className }: { house
             {f}
           </text>
         ))}
-      <g dangerouslySetInnerHTML={{ __html: houseMarkup(house.id, house.floors) }} />
-      {lit.map((a) => (label ? <Light key={a.id} a={a} /> : <Window key={a.id} a={a} />))}
+      <g dangerouslySetInnerHTML={{ __html: houseMarkup(house.id, house.floors) + lit.map((a) => (label ? litMarkup(a) : windowLink(a))).join("") }} />
     </svg>
   );
 }

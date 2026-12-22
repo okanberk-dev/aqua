@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PageIntro, crumbs } from "@/components/page/PageIntro";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageGraph } from "@/lib/schema";
@@ -12,10 +13,22 @@ const META = {
 };
 export const metadata = pageMeta(META);
 
-const SECTIONS: { h: string; p: string[] }[] = [
+const SECTIONS: { h: string; p: ReactNode[] }[] = [
   {
     h: "Who we are",
-    p: [`${site.developer.name} runs this website and is responsible for the details you send through it. Write to ${site.email} or call ${site.phone.display}.`],
+    p: [
+      <>
+        {site.developer.name} runs this website and is responsible for the details you send through it. Write to{" "}
+        <a href={`mailto:${site.email}`} className="link whitespace-nowrap">
+          {site.email}
+        </a>{" "}
+        or call{" "}
+        <a href={site.phone.href} className="link whitespace-nowrap">
+          {site.phone.display}
+        </a>
+        .
+      </>,
+    ],
   },
   {
     h: "What we collect",
@@ -52,8 +65,8 @@ export default function PrivacyPage() {
           <section key={s.h} aria-label={s.h} className="grid gap-x-12 gap-y-3 border-t border-line py-8 lg:grid-cols-12">
             <h2 className="t-h3 lg:col-span-4">{s.h}</h2>
             <div className="flex max-w-[66ch] flex-col gap-3 lg:col-span-8">
-              {s.p.map((t) => (
-                <p key={t}>{t}</p>
+              {s.p.map((t, i) => (
+                <p key={i}>{t}</p>
               ))}
             </div>
           </section>

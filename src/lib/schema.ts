@@ -12,6 +12,7 @@ import {
   HOUSE_INFO,
   LAYOUTS,
   byHouse,
+  getHouse,
   maxPrice,
   minPrice,
   nameOf,
@@ -66,6 +67,7 @@ const openingHours = {
 };
 const property = (name: string, value: string | number, unitText?: string) => ({ "@type": "PropertyValue", name, value, ...(unitText ? { unitText } : {}) });
 const feature = (name: string) => ({ "@type": "LocationFeatureSpecification", name, value: true });
+const units = (value: number) => ({ "@type": "QuantitativeValue", value });
 const squareMetres = (value: number) => ({ "@type": "QuantitativeValue", value, unitCode: "MTK", unitText: "m²" });
 
 /* ---------- on every page ---------- */
@@ -188,6 +190,10 @@ export const faqPage = (items: QA[], path: string): Node => ({ "@type": "FAQPage
 
 /* ---------- the neighbourhood, houses, plans and homes ---------- */
 
+/** a house or a plan that has a page of its own: enough to know what it is without opening that page */
+const houseRef = (h: House) => ({ "@type": "ApartmentComplex", "@id": ID.house(h.id), name: `${site.name}, House ${h.id}`, url: abs(`/houses/${h.id}`) });
+const planRef = (l: Layout) => ({ "@type": "FloorPlan", "@id": ID.plan(l), name: `${roomTypeOf(l.rooms).name}, plan ${l.key}`, layoutImage: abs(`/plans/${l.key}.svg`) });
+
 export const residence = (): Node => ({
   "@type": "ApartmentComplex",
   "@id": ID.residence,
@@ -200,23 +206,20 @@ export const residence = (): Node => ({
   ...geo(),
   hasMap: abs("/location"),
   tourBookingPage: abs("/contacts"),
-  numberOfAvailableAccommodationUnits: APARTMENTS.length,
+  numberOfAvailableAccommodationUnits: units(APARTMENTS.length),
   petsAllowed: true,
   amenityFeature: ["Car-free courtyard", "Underground parking", "Kindergarten on site", "Shops on the ground floors", "Bicycle and pram storage", "Playgrounds", "Step-free access"].map(feature),
-  containsPlace: HOUSES.map((h) => ref(ID.house(h.id))),
-  accommodationFloorPlan: LAYOUTS.map((l) => ref(ID.plan(l))),
+  containsPlace: HOUSES.map(houseRef),
+  accommodationFloorPlan: LAYOUTS.map(planRef),
   additionalProperty: [property("Houses", HOUSES.length), property("Lowest price", minPrice, "GBP"), property("Highest price", maxPrice, "GBP"), property("First keys", HOUSES[0].keys), property("Last keys", HOUSES[HOUSES.length - 1].keys)],
 });
 
 export const houseNode = (h: House): Node => ({
-  "@type": "ApartmentComplex",
-  "@id": ID.house(h.id),
-  name: `${site.name}, House ${h.id}`,
-  url: abs(`/houses/${h.id}`),
+  ...houseRef(h),
   image: abs(socialPath(`house-${h.id}`)),
   address: postalAddress(),
   containedInPlace: ref(ID.residence),
-  numberOfAvailableAccommodationUnits: byHouse(h.id).length,
+  numberOfAvailableAccommodationUnits: units(byHouse(h.id).length),
   additionalProperty: [property("Floors", h.floors), property("Keys", h.keys), property("Building stage", HOUSE_INFO[h.id].stage), property("Facade", HOUSE_INFO[h.id].facade), property("Ground floor", HOUSE_INFO[h.id].ground)],
 });
 
@@ -235,12 +238,9 @@ export const planNode = (l: Layout): Node => {
   const homes = APARTMENTS.filter((a) => a.layout.key === l.key);
   const s = statsOf(homes);
   return {
-    "@type": "FloorPlan",
-    "@id": ID.plan(l),
-    name: `${roomTypeOf(l.rooms).name}, plan ${l.key}`,
-    layoutImage: abs(`/plans/${l.key}.svg`),
+    ...planRef(l),
     floorSize: { "@type": "QuantitativeValue", minValue: s.minArea, maxValue: s.maxArea, unitCode: "MTK", unitText: "m²" },
-    numberOfAvailableAccommodationUnits: homes.length,
+    numberOfAvailableAccommodationUnits: units(homes.length),
     ...roomFacts(l),
   };
 };
@@ -252,14 +252,14 @@ export const homeNode = (a: Apartment): Node => ({
   url: abs(`/apartments/${a.id}`),
   image: abs(`/plans/${a.layout.key}.svg`),
   accommodationCategory: typeOf(a),
-  accommodationFloorPlan: ref(ID.plan(a.layout)),
+  accommodationFloorPlan: planRef(a.layout),
   floorSize: squareMetres(a.area),
   floorLevel: String(a.floor),
   ...roomFacts(a.layout),
   petsAllowed: true,
   address: postalAddress(),
   tourBookingPage: abs("/contacts"),
-  containedInPlace: ref(ID.house(a.house)),
+  containedInPlace: houseRef(getHouse(a.house)!),
   amenityFeature: a.features.map(feature),
   additionalProperty: [property("Ceiling height", a.ceiling, "m"), property("Keys", a.keys)],
 });

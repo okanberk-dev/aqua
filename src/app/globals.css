@@ -114,7 +114,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 96px;
+    /* room for the header and for the comparison bar, so that neither covers what has the focus */
+    scroll-padding-block: 96px 88px;
   }
   body {
     font-family: var(--font-sans);
@@ -237,6 +238,11 @@
   }
   .btn-icon:hover {
     background: var(--color-mist);
+  }
+  /* pressed: a lit circle, smaller than the button so that two next to each other do not touch */
+  .btn-icon[aria-pressed="true"] {
+    padding: 4px;
+    background: var(--color-lamp) content-box;
   }
   .on-dark .btn-line:hover,
   .on-dark .btn-icon:hover {
@@ -431,6 +437,46 @@
     }
   }
 
+  /* the comparison: on phones the name of a row stands above its values, so that two homes fit side by side */
+  @media (width < 768px) {
+    .table.stack {
+      min-width: calc(var(--n) * 148px - 16px);
+    }
+    .table.stack,
+    .table.stack thead,
+    .table.stack tbody {
+      display: block;
+    }
+    .table.stack tr {
+      display: grid;
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      column-gap: 16px;
+      padding-block: 10px 12px;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .table.stack thead tr {
+      padding-block: 0 10px;
+      border-bottom: 1.5px solid var(--color-lake);
+    }
+    .table.stack th,
+    .table.stack td {
+      padding: 0;
+      border: 0;
+    }
+    .table.stack thead td {
+      display: none;
+    }
+    .table.stack tbody th {
+      grid-column: 1 / -1;
+      justify-self: start;
+      position: sticky;
+      left: 0;
+      font-weight: 400;
+      font-size: 15px;
+      color: var(--color-lake-soft);
+    }
+  }
+
   /* long texts: journal, privacy */
   .prose > * + * {
     margin-top: 1.1em;
@@ -468,6 +514,8 @@
 /* ------------------------------------------------------------------ */
 .home-window {
   transition: opacity 200ms var(--ease-out);
+  /* reached by pointer only, and the frame drawn around it marks the chosen one */
+  outline: none;
 }
 .home-window[data-off] {
   opacity: 0;
@@ -497,6 +545,11 @@
 .on-dusk .text-lake-soft,
 .on-dusk .text-field {
   color: var(--color-lake);
+}
+
+/* the comparison bar leaves the last line of the page free */
+body:has(.compare-bar) footer {
+  padding-bottom: 72px;
 }
 
 .no-scrollbar {

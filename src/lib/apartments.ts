@@ -1,4 +1,5 @@
 import { monthlyPayment } from "./format";
+import { site } from "./site";
 
 export type Layout = {
   key: string;
@@ -189,6 +190,12 @@ export const typeOf = (a: Pick<Apartment, "rooms">) => roomTypeOf(a.rooms).name;
 /** "1-bedroom flat, 54.3 m²" */
 export const titleOf = (a: Pick<Apartment, "rooms" | "area">) => `${typeOf(a)}, ${a.area} m²`;
 export const pricePerM2 = (a: Pick<Apartment, "price" | "area">) => Math.round(a.price / a.area);
+/** Months from the last update of the site to the end of the quarter in which the keys are due: how long an instalment plan can run. */
+export const monthsToKeys = (keys: string) => {
+  const [quarter, year] = keys.slice(1).split(" ").map(Number);
+  const [thisYear, thisMonth] = site.updatedAt.split("-").map(Number);
+  return Math.max(0, (year - thisYear) * 12 + quarter * 3 - thisMonth);
+};
 export const mortgageFrom = (price: number) => monthlyPayment(price * 0.85, 3, 30);
 
 export const minPrice = Math.min(...APARTMENTS.map((a) => a.price));

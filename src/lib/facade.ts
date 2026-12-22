@@ -5,7 +5,7 @@
  * Everything here returns SVG strings, so the same drawing works in React, in the social images
  * and on the 404 page. A house is drawn with its bottom left corner at 0,0 (up is negative y).
  */
-import { bayOf, type Apartment } from "./apartments";
+import { FROM_THE_LAKE, bayOf, getHouse, type Apartment } from "./apartments";
 
 export const BAY = 16;
 export const FLOOR = 22;
@@ -92,11 +92,11 @@ export function houseOutline(floors: number, color: string) {
   return `<path d="${d}" fill="none" stroke="${color}" vector-effect="non-scaling-stroke"/>`;
 }
 
-export const LIT = "#FCC97E";
+const LIT = "#FCC97E";
 const MULLION = "#B9813B";
 const BASKET = "#22333A";
 
-/** a lit window, for places where it does not need to be a link */
+/** a lit window */
 export function litMarkup(a: Pick<Apartment, "id" | "house" | "floor">) {
   const w = windowOf(a);
   return (
@@ -105,7 +105,18 @@ export function litMarkup(a: Pick<Apartment, "id" | "house" | "floor">) {
     (w.balcony ? box(w.x - 2, w.y + w.h - 4, w.w + 4, 5, BASKET) : "")
   );
 }
-export const LIT_PARTS = { mullion: MULLION, basket: BASKET };
+
+/**
+ * A lit window that opens the page of its home; the transparent rect makes the whole bay clickable.
+ * It is a shortcut for the pointer: the drawing around it is hidden from screen readers and the
+ * keyboard, because every page with one also lists the same homes as text links.
+ * `turn` is its place in the order in which the lights come on.
+ */
+export function windowLink(a: Pick<Apartment, "id" | "house" | "floor">, turn?: number) {
+  const w = windowOf(a);
+  const bay = box(w.x + w.w / 2 - BAY / 2, w.y + w.h / 2 - FLOOR / 2, BAY, FLOOR, "transparent");
+  return `<a href="/apartments/${a.id}" data-id="${a.id}" tabindex="-1" class="home-window"${turn === undefined ? "" : ` style="--i:${turn}"`}>${bay}${litMarkup(a)}</a>`;
+}
 
 /* ------------------------------------------------------------------ */
 /*  The whole row, 1440 units wide, from the lake to the boulevard      */
@@ -120,7 +131,7 @@ const pine = (x: number, s: number) =>
   `<path d="M${x} ${G - s * 2.6}l${s * 0.62} ${s * 1.1}h-${s * 0.28}l${s * 0.42} ${s * 0.95}h-${s * 1.52}l${s * 0.42}-${s * 0.95}h-${s * 0.28}z" fill="#1D4440"/>` + box(x - 1, G - s * 0.6, 2, s * 0.6, "#0C2A30");
 
 /** hills and the lake, behind the houses; drawn far beyond the frame for wide screens */
-export const LANDSCAPE =
+const LANDSCAPE =
   `<path d="M-1400 322C-1000 300-900 270-700 330-400 280-200 300 0 318s240-52 430-40 280 42 470 18 300-30 540 6 400 30 740 10 500-20 700 0v120H-1400z" fill="#E6B9AC"/>` +
   `<path d="M-1400 380C-1100 350-900 390-700 372-300 350 0 384 210 366s360-30 560-6 420 16 670-4 420 0 740 10 500 0 700 6v60H-1400z" fill="#CF9C93"/>` +
   `<path d="M-1400 404H118c14 0 20 10 34 26H-1400z" fill="#8DB7B6"/>` +
@@ -128,5 +139,20 @@ export const LANDSCAPE =
   `<path d="M40 409l4 6h22l5-6z" fill="#0C2A30"/><path d="M55 407V376l14 27z" fill="#F7E9E2"/><path d="M53 407V384l-9 20z" fill="#EED7CC"/>`;
 
 /** trees between the houses, in front of them */
-export const TREES =
+const TREES =
   pine(138, 11) + pine(152, 15) + pine(160, 9) + round(361, 13) + round(371, 9) + round(567, 12) + round(576, 15) + pine(776, 10) + round(785, 14) + round(981, 13) + round(990, 9) + round(1190, 12) + round(1198, 8) + round(1400, 17) + round(1416, 12) + round(1432, 18) + round(1470, 14) + round(1520, 18) + round(1580, 13) + round(1640, 17) + round(1720, 14) + round(1800, 18);
+
+/** the landscape with the six houses in their places, each drawn by `draw` */
+export const inRow = (draw: (id: string, floors: number) => string) =>
+  LANDSCAPE + FROM_THE_LAKE.map((id, i) => `<g transform="translate(${houseX(i)} ${ROW.ground})">${draw(id, getHouse(id)!.floors)}</g>`).join("") + TREES;
+
+/** the six houses in a row; homes that are not in `lit` stay dark. `draw` is litMarkup or windowLink. */
+export const rowScene = (lit: Apartment[], draw: (a: Apartment) => string = litMarkup) =>
+  inRow(
+    (id, floors) =>
+      houseMarkup(id, floors) +
+      lit
+        .filter((a) => a.house === id)
+        .map((a) => draw(a))
+        .join(""),
+  );

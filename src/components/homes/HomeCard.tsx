@@ -25,8 +25,9 @@ function HomeCard({ a, widest, eager }: { a: Apartment; widest: number; eager?: 
     >
       <PlanImage layout={a.layout} alt={`Floor plan of ${nameOf(a).toLowerCase()}`} eager={eager} className={cx("block h-auto w-[var(--w)] self-end", beside && "max-sm:w-full")} />
       <div className={cx("mt-4 border-t-[1.5px] border-lake pt-4", beside && "max-sm:mt-0 max-sm:border-0 max-sm:pt-0")}>
-        <div className="flex items-start justify-between gap-3">
-          <p className="flex flex-wrap items-baseline gap-x-3">
+        {/* next to a narrow plan the buttons may not fit beside the price; then they go above it */}
+        <div className="flex flex-wrap-reverse items-start gap-x-3">
+          <p className="flex flex-1 basis-28 flex-wrap items-baseline gap-x-3">
             <span className="t-fig text-[24px]">{money(a.price)}</span>
             {a.oldPrice && (
               <s className="leading-none text-lake-soft">
@@ -35,7 +36,7 @@ function HomeCard({ a, widest, eager }: { a: Apartment; widest: number; eager?: 
               </s>
             )}
           </p>
-          <div className="relative z-10 -my-2 -mr-2.5 flex">
+          <div className="relative z-10 -my-2 -mr-1.5 ml-auto flex">
             <CompareButton id={a.id} />
             <SaveButton id={a.id} />
           </div>

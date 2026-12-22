@@ -16,7 +16,7 @@ export const frameOf = (list: { layout: { w: number; h: number } }[]) => ({ w: M
  */
 export function PlanToScale({ layout, alt, max, eager }: { layout: Layout; alt: string; max: { w: number; h: number }; eager?: boolean }) {
   return (
-    <span className="flex w-full items-end justify-center" style={{ aspectRatio: `${max.w} / ${max.h}` }}>
+    <span className="flex w-full items-end" style={{ aspectRatio: `${max.w} / ${max.h}` }}>
       <span className="block" style={{ width: `${(layout.w / max.w) * 100}%` }}>
         <PlanImage layout={layout} alt={alt} eager={eager} className="block h-auto w-full" />
       </span>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import streets from "@/assets/photos/streets.jpg";
-import { LakeScene } from "@/components/facade/Scene";
+import { Scene } from "@/components/facade/Scene";
 import { AreaMap } from "@/components/location/AreaMap";
 import { TravelBars } from "@/components/location/TravelBars";
 import { WalkingAxis } from "@/components/location/Walk";
@@ -39,7 +39,7 @@ export default function LocationPage() {
         title="Between the town and the water"
         lead={`${site.name} stands at ${site.location.streetAddress} in ${site.location.city}. The Blue Lake promenade is 9 minutes away on foot, a shop and the bus 2 minutes, and the train that takes you to the city centre in a quarter of an hour is 15 minutes away.`}
       />
-      <LakeScene label="Drawing of Blue Lake at dusk with a sailing boat; Houses 5 and 6 stand on the shore with their lights on" className="h-[clamp(240px,32vw,560px)]" />
+      <Scene name="lake" eager alt="Drawing of Blue Lake at dusk with a sailing boat; Houses 5 and 6 stand on the shore with their lights on" className="h-[clamp(240px,32vw,560px)] w-full bg-dusk object-cover" />
 
       <section aria-labelledby="walk" className="wrap section">
         <SectionHead id="walk" title="What you reach on foot" text="In the order in which you would pass it, from the main entrance of the courtyard." />
